@@ -1,0 +1,81 @@
+/* Semua selektor diberi awalan ".om " agar tidak tertimpa gaya halaman lain */
+.om{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:14px;font-family:'Poppins',sans-serif}
+.om *{box-sizing:border-box}
+.om .om__box{width:100%;max-width:580px;max-height:94vh;display:flex;flex-direction:column;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden}
+.om .om__head{padding:20px 24px 0}
+.om .om__top{display:flex;justify-content:space-between;align-items:flex-start}
+.om .om__top h2{margin:0;font:600 24px 'Montserrat','Poppins',sans-serif;color:#111}
+.om .om__top p{margin:4px 0 0;font:500 13px 'Montserrat','Poppins',sans-serif;color:#9a9a9a}
+.om .om__x{border:0;background:none;color:#444;cursor:pointer;padding:4px;border-radius:6px;display:grid}
+.om .om__x:hover{background:#f2f2f2}
+.om .om__steps{display:grid;grid-template-columns:repeat(3,1fr);margin:16px -24px 0;border-bottom:1px solid #eee}
+.om .om__step{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 4px;font:500 11px 'Poppins',sans-serif;color:#aaa;border-bottom:2px solid transparent;margin-bottom:-1px}
+.om .om__dot{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #ccc;font:600 9px 'Poppins',sans-serif;flex-shrink:0}
+.om .om__step.is-now{color:#ff8d28;border-bottom-color:#ff8d28}.om .om__step.is-now .om__dot{border-color:#ff8d28;color:#ff8d28}
+.om .om__step.is-done{color:#26bd47;border-bottom-color:#26bd47}.om .om__step.is-done .om__dot{border-color:#26bd47;background:#26bd47;color:#fff}
+.om .om__body{padding:18px 24px;overflow-y:auto;flex:1}
+.om .om__jasa{display:flex;gap:14px;margin-bottom:16px}
+.om .om__img{width:84px;height:84px;border-radius:10px;object-fit:cover;background:linear-gradient(135deg,#ffe8d2,#ffd0a8);flex-shrink:0}
+.om .om__jasa h3{margin:2px 0 4px;font:600 15px/1.3 'Poppins',sans-serif;color:#111}
+.om .om__pj{font:400 11px 'Poppins',sans-serif;color:#aaa}
+.om .om__rate{display:flex;align-items:center;gap:4px;margin-top:6px;font:600 12px 'Poppins',sans-serif;color:#333}
+.om .om__rate span{font-weight:400;color:#aaa;font-size:11px}
+.om .om__info{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;text-align:center}
+.om .om__info div{font:400 10px 'Poppins',sans-serif;color:#999}
+.om .om__info svg{color:#999;margin-bottom:3px}
+.om .om__info b{display:block;font:600 11px 'Poppins',sans-serif;color:#222;margin-top:1px}
+.om .om__qty{display:flex;align-items:center;gap:10px;margin:2px 0 14px;font:500 12px 'Poppins',sans-serif}
+.om .om__qty .stp{display:inline-flex;align-items:center;gap:0;border:1px solid #d5d5d5;border-radius:8px;overflow:hidden}
+.om .om__qty .stp button{width:30px;height:30px;border:0;background:#fff;color:#ff8d28;font:600 16px 'Poppins',sans-serif;cursor:pointer;line-height:1}
+.om .om__qty .stp button:hover:not(:disabled){background:#fff3e6}
+.om .om__qty .stp button:disabled{color:#ccc;cursor:not-allowed}
+.om .om__qty .stp b{min-width:34px;text-align:center;font:600 13px 'Poppins',sans-serif}
+.om .om__qty small{color:#999;font:400 11px 'Poppins',sans-serif}
+.om .om__sum{border:1px solid #e5e5e5;border-radius:10px;padding:12px 14px;font:400 12px 'Poppins',sans-serif;margin-bottom:12px}
+.om .om__sum .cap{display:block;font:400 10px 'Poppins',sans-serif;color:#aaa;margin-bottom:6px}
+.om .om__sum div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;color:#666}
+.om .om__sum div b{color:#222;font-weight:500}
+.om .om__sum .tot{border-top:1px solid #e5e5e5;margin-top:6px;padding-top:9px;font-weight:600;font-size:13px;color:#111}
+.om .om__sum .tot b{color:#ff8d28;font-weight:600}
+.om .om__note{display:flex;gap:8px;background:#fff0e0;border:1px solid #ffc88f;border-radius:10px;padding:10px 12px;font:400 11px/1.5 'Poppins',sans-serif;color:#b25c0a;margin-bottom:12px}
+.om .om__note svg{flex-shrink:0;margin-top:1px}
+.om .om__label{display:block;font:600 12px 'Poppins',sans-serif;margin:14px 0 6px;color:#111}
+.om .om__label i{color:#ff8d28;font-style:normal}
+.om .om__label em{color:#aaa;font-style:normal;font-weight:400}
+.om .om__ta{width:100%;min-height:112px;border:1px solid #e0e0e0;border-radius:8px;padding:10px 12px;font:400 12px 'Poppins',sans-serif;resize:vertical;outline:0}
+.om .om__ta--s{min-height:70px}
+.om .om__ta:focus,.om .om__sel:focus{border-color:#ff8d28;box-shadow:0 0 0 3px rgba(255,141,40,.18)}
+.om .om__hint{display:flex;justify-content:space-between;font:400 10px 'Poppins',sans-serif;color:#aaa;margin-top:3px}
+.om .om__drop{display:block;border:1.5px dashed #d5d5d5;border-radius:10px;background:#fff;text-align:center;padding:20px 10px;cursor:pointer;font:400 10px 'Poppins',sans-serif;color:#aaa;transition:background .15s,border-color .15s}
+.om .om__drop:hover{background:#fffaf5;border-color:#ffb27a}
+.om .om__drop svg{color:#999}
+.om .om__drop b{display:block;color:#222;font:600 11px 'Poppins',sans-serif;margin:4px 0 2px}
+.om .om__files{list-style:none;margin:8px 0 0;padding:0}
+.om .om__files li{display:flex;align-items:center;gap:8px;border:1px solid #eee;border-radius:8px;padding:6px 8px;margin-bottom:6px;font:400 11px 'Poppins',sans-serif}
+.om .om__files li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.om .om__files li small{color:#999}
+.om .om__files button{border:0;background:none;color:#c92a2a;cursor:pointer;display:grid}
+.om .om__sel{width:100%;height:42px;border:1px solid #e0e0e0;border-radius:8px;padding:0 12px;background:#fff;font:400 12px 'Poppins',sans-serif;color:#333;outline:0;cursor:pointer}
+.om .om__cek{display:flex;gap:10px;align-items:flex-start;margin-top:20px;font:400 11px/1.5 'Poppins',sans-serif;color:#888;cursor:pointer}
+.om .om__cek input{margin-top:2px;width:15px;height:15px;accent-color:#26bd47;flex-shrink:0}
+.om .om__err{background:#ffe3e3;color:#c92a2a;border-radius:8px;padding:8px 12px;font:500 11px 'Poppins',sans-serif;margin-top:12px}
+.om .om__foot{display:flex;gap:12px;align-items:center;padding:14px 24px;border-top:1px solid #eee;background:#fff}
+.om .om__foot .om__btn{flex:1}
+.om .om__foot .om__btn.kecil{flex:0 0 auto;min-width:96px}
+.om .om__link{display:inline-block;margin-top:10px;border:0;background:none;color:#ff8d28;font:500 11px 'Poppins',sans-serif;cursor:pointer;padding:0}
+.om .om__link:hover{text-decoration:underline}
+/* TOMBOL — awalan ".om" mencegah tertimpa aturan global sehingga selalu terlihat */
+.om .om__btn{height:44px;padding:0 20px;border-radius:8px;border:1px solid #d5d5d5;background:#fff;color:#333;font:600 13px 'Poppins',sans-serif;cursor:pointer;transition:filter .15s,opacity .15s}
+.om .om__btn:hover:not(:disabled){filter:brightness(.96)}
+.om .om__btn--fill{background:#ff8d28;border-color:#ff8d28;color:#fff}
+.om .om__btn--fill:hover:not(:disabled){filter:brightness(1.07)}
+.om .om__btn--bayar{background:#26bd47;border-color:#26bd47;color:#fff}
+.om .om__btn:focus-visible,.om .om__x:focus-visible{outline:2px solid #ff8d28;outline-offset:2px}
+.om .om__btn:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:520px){
+  .om{padding:0;align-items:flex-end}
+  .om .om__box{max-width:none;max-height:96vh;border-radius:14px 14px 0 0}
+  .om .om__step{font-size:9px;flex-direction:column;gap:2px}
+  .om .om__head,.om .om__body,.om .om__foot{padding-left:16px;padding-right:16px}
+  .om .om__steps{margin-left:-16px;margin-right:-16px}
+}

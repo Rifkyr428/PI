@@ -1,0 +1,9 @@
+/* Style global aplikasi */
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: #f9fafb;
+  color: #000;
+}
+a { text-decoration: none; }

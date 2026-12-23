@@ -1,0 +1,29 @@
+.ep{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Poppins',sans-serif}
+.ep *{box-sizing:border-box}
+.ep .ep__box{width:100%;max-width:420px;background:#fff;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.25);overflow:hidden}
+.ep .ep__head{display:flex;align-items:center;gap:12px;padding:18px 22px;background:linear-gradient(90deg,#fff3e6,#fff);border-bottom:1px solid #f3e3d3}
+.ep .ep__ico{width:38px;height:38px;border-radius:50%;background:#ff8d28;color:#fff;display:grid;place-items:center;flex-shrink:0}
+.ep .ep__head h2{flex:1;margin:0;font:600 16px 'Poppins',sans-serif;color:#111}
+.ep .ep__x{border:0;background:none;color:#555;cursor:pointer;padding:4px;border-radius:6px;display:grid}
+.ep .ep__x:hover{background:#f2f2f2}
+.ep .ep__body{padding:20px 22px}
+.ep .ep__label{display:block;font:600 12px 'Poppins',sans-serif;margin:0 0 6px;color:#222}
+.ep .ep__field{position:relative;margin-bottom:14px}
+.ep .ep__in{width:100%;height:42px;border:1px solid #ddd;border-radius:10px;padding:0 14px;font:400 13px 'Poppins',sans-serif;outline:0;background:#fff}
+.ep .ep__in:focus{border-color:#ff8d28;box-shadow:0 0 0 3px rgba(255,141,40,.18)}
+.ep .ep__in.is-bad{border-color:#d71d20}
+.ep .ep__mata{position:absolute;right:8px;top:30px;border:0;background:none;color:#888;cursor:pointer;display:grid;padding:4px}
+.ep .ep__hint{margin:-6px 0 8px;font:400 10px/1.5 'Poppins',sans-serif;color:#999}
+.ep .ep__err{background:#ffe3e3;color:#c92a2a;border-radius:8px;padding:8px 12px;font:500 11px 'Poppins',sans-serif;margin-bottom:10px}
+.ep .ep__avatar{display:flex;flex-direction:column;align-items:center;gap:10px;margin:4px 0 6px}
+.ep .ep__avatar .lingkar{width:130px;height:130px;border-radius:50%;overflow:hidden;background:#ffe8d2;border:3px solid #ffd0a8;display:grid;place-items:center}
+.ep .ep__avatar img{width:100%;height:100%;object-fit:cover}
+.ep .ep__avatar label{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 16px;border:1px dashed #ff8d28;border-radius:17px;color:#ff8d28;font:600 11px 'Poppins',sans-serif;cursor:pointer}
+.ep .ep__avatar label:hover{background:#fff3e6}
+.ep .ep__foot{display:flex;gap:10px;padding:0 22px 20px}
+.ep .ep__btn{flex:1;height:42px;border-radius:10px;border:1px solid #ff8d28;background:#fff;color:#ff8d28;font:600 13px 'Poppins',sans-serif;cursor:pointer;transition:filter .15s}
+.ep .ep__btn--fill{background:#ff8d28;color:#fff}
+.ep .ep__btn:hover:not(:disabled){filter:brightness(.96)}
+.ep .ep__btn--fill:hover:not(:disabled){filter:brightness(1.07)}
+.ep .ep__btn:disabled{opacity:.5;cursor:not-allowed}
+.ep .ep__btn:focus-visible,.ep .ep__x:focus-visible{outline:2px solid #ff8d28;outline-offset:2px}

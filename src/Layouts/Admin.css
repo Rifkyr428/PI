@@ -1,0 +1,102 @@
+.ad{display:flex;min-height:100vh;background:#f8fafc;font-family:'Poppins',sans-serif}
+.ad *{box-sizing:border-box}
+
+/* ---------- Sidebar ---------- */
+.ad-side{width:297px;flex-shrink:0;background:#151f33;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;padding:0 25px 30px;z-index:30}
+.ad-brand{display:flex;align-items:center;gap:14px;padding:27px 4px 20px;border-bottom:1px solid rgba(255,255,255,.1);margin:0 -25px 0;padding-left:29px}
+.ad-brand__logo{width:36px;height:36px;border-radius:5px;background:#ff8d28;display:grid;place-items:center;flex-shrink:0}
+.ad-brand__logo img{width:24px}
+.ad-brand b{display:block;font:700 14px 'Montserrat',sans-serif;color:#fff;white-space:nowrap}
+.ad-brand small{display:block;font:700 10px 'Montserrat',sans-serif;color:#5b6a88}
+.ad-group{font:700 12px 'Montserrat',sans-serif;color:#5b6a88;margin:16px 0 6px 4px;letter-spacing:.2px}
+.ad-item{display:flex;align-items:center;gap:14px;height:40px;padding:0 10px;margin-bottom:4px;border-radius:10px;font:700 12px 'Montserrat',sans-serif;color:#5b6a88;text-decoration:none;background:none;border:0;width:100%;cursor:pointer;text-align:left;transition:background .15s,color .15s}
+.ad-item img{width:24px;height:24px}
+a.ad-item:hover{background:rgba(255,255,255,.06);color:#c8d1e6}
+.ad-item.is-active{background:#ff8d28;color:#fff}
+.ad-item.is-active img{filter:brightness(0) invert(1)}
+.ad-item.is-off{cursor:not-allowed;opacity:.75}
+.ad-exit{margin-top:auto;padding-top:20px}
+
+/* ---------- Konten ---------- */
+.ad-main{flex:1;min-width:0;padding:51px 19px 40px 31px}
+.ad-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:26px}
+.ad-title{font:600 32px/1.2 'Poppins',sans-serif;color:#ff8d28;margin:0}
+.ad-sub{font:500 16px 'Poppins',sans-serif;color:rgba(0,0,0,.21);margin:4px 0 0}
+.ad-add{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:150px;height:35px;padding:0 14px;border:0;border-radius:7px;background:#f89f51;color:#fff;font:500 11px 'Montserrat',sans-serif;white-space:nowrap;cursor:pointer;transition:filter .2s}
+.ad-add:hover{filter:brightness(1.07)}
+.ad-add img{width:16px}
+.ad-card{background:#fff;border:1px solid #d9d9d9;border-radius:15px;box-shadow:0 4px 4px #e2e2e2;padding:26px 12px 40px;overflow-x:auto}
+.ad-table{width:100%;border-collapse:collapse;min-width:520px}
+.ad-table th{font:500 15px 'Poppins',sans-serif;color:#000;padding:10px 12px 14px;border-bottom:1px solid #cfcfcf;text-align:left;white-space:nowrap}
+.ad-table td{font:400 15px 'Poppins',sans-serif;color:#000;padding:14px 12px;border-bottom:1px solid #d9d9d9;height:60px;vertical-align:middle}
+.ad-table .ad-empty{text-align:center;color:rgba(0,0,0,.35)}
+.ad-thumb{width:60px;height:44px;object-fit:cover;border-radius:6px;background:#eee}
+.ad-ico{width:40px;height:31px;border:0;border-radius:8px;display:inline-grid;place-items:center;margin-right:8px;cursor:pointer;transition:filter .15s}
+.ad-ico:hover{filter:brightness(.95)}
+.ad-ico img{width:22px;height:22px}
+.ad-ico--edit{background:rgba(248,159,81,.3)}
+.ad-ico--del{background:rgba(215,29,32,.3)}
+
+/* ---------- Modal (Bootstrap) bergaya Figma ---------- */
+.ad-modal .modal-content{border:1px solid #d9d9d9;border-radius:10px;font-family:'Poppins',sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.ad-modal .modal-header{border-bottom:1px solid #e2e2e2;padding:12px 16px}
+.ad-modal .modal-title{font:500 14px 'Poppins',sans-serif;color:#ff8d28}
+.ad-modal .modal-body{padding:16px}
+.ad-modal .modal-footer{border-top:1px solid #e2e2e2;padding:10px 16px;gap:8px}
+.ad-modal .form-control,.ad-modal .form-select{border-radius:8px;font:500 13px 'Poppins',sans-serif;border:1px solid #d9d9d9}
+.ad-modal .form-control:focus,.ad-modal .form-select:focus{border-color:#f89f51;box-shadow:0 0 0 .2rem rgba(248,159,81,.25)}
+.ad-btn{height:28px;padding:0 18px;border-radius:8px;border:1px solid #f89f51;font:500 12px 'Poppins',sans-serif;cursor:pointer}
+.ad-btn--fill{background:#f89f51;color:#fff}
+.ad-btn--line{background:#fff;color:#f89f51}
+.ad-btn--danger{background:#d71d20;border-color:#d71d20;color:#fff}
+
+/* ---------- Dashboard ---------- */
+.dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:28px;margin-bottom:22px}
+.dash-stat{background:#fff;border-radius:15px;box-shadow:0 4px 8px rgba(0,0,0,.12);padding:16px 16px 18px;min-height:160px}
+.dash-stat__top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.dash-stat__icon{width:24px;height:24px;border-radius:5px;background:#ff8d28}
+.dash-stat__note{font:500 10px 'Poppins',sans-serif;color:#26bd47}
+.dash-stat small{display:block;font:400 12px 'Poppins',sans-serif;color:#000;margin-bottom:12px}
+.dash-stat strong{font:500 16px 'Poppins',sans-serif;color:#000}
+.dash-panels{display:flex;flex-wrap:wrap;gap:22px;margin-bottom:22px}
+.dash-panel{background:#fff;border:1px solid #e2e2e2;border-radius:10px;box-shadow:0 3px 4px rgba(0,0,0,.18);padding:16px 14px 14px}
+.dash-panel h3{font:500 16px 'Poppins',sans-serif;margin:0 0 18px;color:#000}
+.dash-panel--wide{flex:1 1 560px}
+.dash-panel--sm{flex:1 1 400px;max-width:531px}
+.chart{display:flex;gap:10px}
+.chart__y{display:flex;flex-direction:column-reverse;justify-content:space-between;font:400 9px 'Poppins',sans-serif;color:#000;height:150px;padding-right:2px;text-align:right}
+.chart__plot{position:relative;flex:1;height:150px;display:flex;align-items:flex-end;justify-content:space-around;border-bottom:1px solid #999}
+.chart__grid{position:absolute;left:0;right:0;border-top:1px solid #e6e6e6}
+.chart__col{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1}
+.chart__bar{width:min(54px,70%);background:#ff8d28;border-radius:2px 2px 0 0;transition:height .4s}
+.chart__x{position:absolute;top:100%;margin-top:6px;font:400 9px 'Poppins',sans-serif;color:#000;white-space:nowrap}
+.chart__x--rot{transform:rotate(-20deg);transform-origin:right top;right:50%}
+.dash-orders{background:#fff;border:1px solid #d9d9d9;border-radius:20px;box-shadow:0 3px 4px rgba(0,0,0,.2);overflow-x:auto}
+.dash-orders table{width:100%;border-collapse:collapse;min-width:760px}
+.dash-orders th{font:500 13px 'Poppins',sans-serif;padding:22px 14px 16px;border-bottom:1px solid #ddd;text-align:left}
+.dash-orders td{font:400 13px 'Poppins',sans-serif;padding:15px 14px;height:56px}
+.dash-orders td:first-child{font-weight:600}
+.pill{display:inline-block;padding:3px 12px;border-radius:20px;font:500 11px 'Poppins',sans-serif;white-space:nowrap}
+.pill--prog{background:rgba(255,141,40,.3);color:#d9741a}
+.pill--rev{background:#fff4b0;color:#8a7a00}
+.pill--done{background:#b9f3cd;color:#1a8f45}
+.pill--pend{background:#cbd3e3;color:#4b5a78}
+
+/* ---------- Mobile ---------- */
+.ad-burger{display:none;margin-bottom:16px;height:36px;padding:0 14px;border:0;border-radius:8px;background:#151f33;color:#fff;font:600 13px 'Poppins',sans-serif}
+@media (max-width:900px){
+  .ad-side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .25s}
+  .ad-side.is-open{transform:none}
+  .ad-burger{display:inline-block}
+  .ad-main{padding:24px 14px 40px}
+  .ad-head{flex-direction:column}
+  .ad-title{font-size:26px}
+}
+
+/* ikon lucide */
+.ad-item svg{width:22px;height:22px;flex-shrink:0}
+.ad-brand__logo svg{color:#fff}
+.ad-ico svg{width:19px;height:19px}
+.ad-ico--edit svg{color:#ff8d28}
+.ad-ico--del svg{color:#e60012}
+.ad-add svg{width:16px;height:16px}

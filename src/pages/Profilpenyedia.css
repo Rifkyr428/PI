@@ -1,0 +1,49 @@
+.pp{--orange:#ff8d28;min-height:100vh;background:#f9fafb;font-family:'Poppins',sans-serif;color:#111}
+.pp *{box-sizing:border-box}
+.pp .pp__banner{height:130px;background:linear-gradient(90deg,#ff8d28 0%,#ffb066 55%,#ffe0c2 100%)}
+.pp .pp__wrap{max-width:900px;margin:-70px auto 0;padding:0 16px 60px}
+.pp .pp__back{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;border:0;background:rgba(255,255,255,.25);color:#fff;font:500 11px 'Poppins',sans-serif;padding:5px 12px;border-radius:14px;cursor:pointer}
+.pp .pp__back:hover{background:rgba(255,255,255,.4)}
+.pp .pp__card{position:relative;background:#fff;border:1px solid #eee;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.1);padding:22px 24px}
+.pp .pp__top{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.pp .pp__foto{width:92px;height:92px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.15);flex-shrink:0}
+.pp .pp__info{flex:1;min-width:220px}
+.pp .pp__nama{display:flex;align-items:center;gap:6px;margin:0;font:600 20px 'Poppins',sans-serif}
+.pp .pp__nama svg{color:#26bd47}
+.pp .pp__sub{margin:2px 0 8px;font:400 12px 'Poppins',sans-serif;color:#888}
+.pp .pp__bio{margin:0;font:400 12px/1.7 'Poppins',sans-serif;color:#555;white-space:pre-wrap}
+.pp .pp__chat{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 16px;border-radius:17px;border:1px solid var(--orange);background:#fff;color:var(--orange);font:600 12px 'Poppins',sans-serif;cursor:pointer}
+.pp .pp__chat:hover{background:#fff3e6}
+.pp .pp__stat{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 14px;padding:14px 0;border-top:1px solid #f0f0f0;border-bottom:1px solid #f0f0f0;text-align:center}
+.pp .pp__stat b{display:block;font:600 16px 'Poppins',sans-serif;color:var(--orange)}
+.pp .pp__stat span{font:400 10px 'Poppins',sans-serif;color:#999}
+.pp .pp__ahli{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:600 11px 'Poppins',sans-serif}
+.pp .pp__tag{padding:3px 12px;border-radius:12px;background:#fff0e0;border:1px solid #ffd2a6;color:#b25c0a;font:500 10px 'Poppins',sans-serif}
+.pp .pp__tabs{display:flex;gap:4px;margin:18px 0 14px;border-bottom:1px solid #e5e5e5}
+.pp .pp__tab{border:0;background:none;padding:10px 20px;font:500 13px 'Poppins',sans-serif;color:#999;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.pp .pp__tab:hover{color:#555}
+.pp .pp__tab.on{color:var(--orange);border-bottom-color:var(--orange);font-weight:600}
+.pp .pp__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.pp .pp__item{background:#fff;border:1px solid #e5e5e5;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.pp .pp__item .mk-card__cover,.pp .pp__item .pp__cover{height:140px;background:#d8dbe2;overflow:hidden;position:relative}
+.pp .pp__item .mk-card__cover img{width:100%;height:100%;object-fit:cover;display:block}
+.pp .pp__item .mk-card__cover--ph{display:grid;place-items:center;background:linear-gradient(135deg,#ffe8d2,#ffd0a8);color:#c2610f}
+.pp .pp__item .mk-card__cover--ph span{text-align:center}
+.pp .pp__item .mk-card__cover--ph small{display:block;margin-top:4px;font:600 11px 'Poppins',sans-serif}
+.pp .pp__prio{position:absolute;right:0;bottom:0;background:rgba(248,159,81,.9);color:#fff;font:700 10px 'Poppins',sans-serif;padding:2px 10px}
+.pp .pp__isi{padding:12px 14px;flex:1;display:flex;flex-direction:column;gap:6px}
+.pp .pp__isi h4{margin:0;font:600 13px/1.35 'Poppins',sans-serif}
+.pp .pp__isi p{margin:0;font:400 11px/1.5 'Poppins',sans-serif;color:#999;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pp .pp__bawah{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px}
+.pp .pp__bawah b{font:600 14px 'Poppins',sans-serif;color:var(--orange)}
+.pp .pp__bawah button{height:30px;padding:0 20px;border-radius:15px;border:0;background:var(--orange);color:#fff;font:600 11px 'Poppins',sans-serif;cursor:pointer}
+.pp .pp__bawah button:hover{filter:brightness(1.07)}
+.pp .pp__ul{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.pp .pp__ul header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.pp .pp__ul header .tx{flex:1}
+.pp .pp__ul header b{display:block;font:600 12px 'Poppins',sans-serif}
+.pp .pp__ul header small{font:400 10px 'Poppins',sans-serif;color:#aaa}
+.pp .pp__ul p{margin:0 0 4px;font:400 12px/1.6 'Poppins',sans-serif;color:#555}
+.pp .pp__ul em{font:400 10px 'Poppins',sans-serif;color:#aaa;font-style:normal}
+.pp .pp__kosong{text-align:center;color:#aaa;font:400 12px 'Poppins',sans-serif;padding:36px 0}
+@media (max-width:560px){.pp .pp__stat{grid-template-columns:repeat(2,1fr)}.pp .pp__tab{padding:10px 12px}}

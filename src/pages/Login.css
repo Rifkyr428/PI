@@ -1,0 +1,92 @@
+/* =====================================================================
+   LOGIN & PENDAFTARAN — gaya khusus (dipakai Login.jsx, Daftar.jsx,
+   DaftarMahasiswa.jsx dan admin/Login.jsx). Mengacu pada Figma
+   "Log in Mahasiswa". Semua aturan diawali ".lg" agar tidak bertabrakan
+   dengan CSS halaman utama (.mk-*), Bootstrap, maupun komponen Header.
+   ===================================================================== */
+
+/* ---------- Dasar & latar ---------- */
+.lg{min-height:100vh;display:grid;place-items:center;padding:24px;font-family:'Montserrat',sans-serif;color:#000;
+  background:linear-gradient(90deg,rgba(226,226,226,.2) 9.7%,rgba(255,141,40,.2) 61.8%),#fff}
+.lg *{box-sizing:border-box}
+.lg button,.lg input,.lg select{font-family:inherit}
+/* pembungkus langsung (kartu / kartu + tautan admin) harus mengikuti lebar layar */
+.lg>div{width:100%;max-width:768px}
+
+/* ---------- Kartu ---------- */
+.lg__card{position:relative;width:100%;height:480px;background:#fff;border-radius:30px;display:flex}
+.lg__form{width:calc(100% - 357px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px}
+.lg__form h1{font:700 32px 'Montserrat',sans-serif;color:#000;margin:0;line-height:1.2}
+.lg__form .lg__or{font:300 12px 'Montserrat',sans-serif;color:#000;margin:2px 0 26px;text-align:center}
+
+/* ---------- Pilihan peran: UMKM / Mahasiswa ---------- */
+.lg__tabs{display:flex;gap:8px;margin:0 0 22px}
+.lg__tab{height:26px;padding:0 18px;border:1px solid #f9a824;border-radius:20px;background:#fff;color:#f9a824;font:600 11px 'Montserrat',sans-serif;cursor:pointer;transition:background .15s,color .15s,transform .1s}
+.lg__tab:hover{background:#fff6e4}
+.lg__tab:active{transform:scale(.97)}
+.lg__tab.is-active{background:#f9a824;color:#000}
+.lg__tab:focus-visible,.lg__btn:focus-visible,.lg__forgot:focus-visible{outline:2px solid #f9a824;outline-offset:2px}
+
+/* ---------- Input ---------- */
+.lg__field{display:block;width:308px;max-width:100%;height:33px;border:0;border-radius:8px;background:#eee;padding:0 16px;font:300 13px 'Montserrat',sans-serif;color:#000;outline:0;margin-bottom:25px}
+.lg__field::placeholder{color:#555}
+.lg__field:focus{box-shadow:0 0 0 2px rgba(249,168,36,.6)}
+.lg__field.is-bad{box-shadow:0 0 0 2px rgba(201,42,42,.45)}
+.lg__form--tight .lg__field{margin-bottom:14px}
+.lg__form--tight .lg__or{margin-bottom:22px}
+
+/* ---------- Pesan kesalahan & sesi lama ---------- */
+.lg__err{width:308px;max-width:100%;margin:-10px 0 12px;padding:6px 10px;border-radius:6px;background:#ffe3e3;color:#c92a2a;font:500 11px 'Montserrat',sans-serif;text-align:center}
+.lg__sesi{width:308px;max-width:100%;margin:-12px 0 14px;padding:8px 10px;border-radius:8px;background:#fff6e4;border:1px solid #f9d58a;font:400 10px/1.5 'Montserrat',sans-serif;text-align:center}
+.lg__sesi span{display:flex;gap:8px;justify-content:center;margin-top:5px}
+.lg__sesi button{height:22px;padding:0 12px;border-radius:11px;border:1px solid #f9a824;background:#fff;color:#a86a00;font:600 10px 'Montserrat',sans-serif;cursor:pointer}
+.lg__sesi button:first-child{background:#f9a824;color:#000}
+
+/* ---------- Tombol & tautan ---------- */
+.lg__forgot{font:300 12px 'Montserrat',sans-serif;color:#000;background:none;border:0;margin-top:-4px;cursor:pointer;padding:0}
+.lg__forgot:hover{text-decoration:underline}
+.lg__btn{margin-top:14px;width:110px;height:28px;border:0;border-radius:8px;background:#f9a824;color:#000;font:700 12px 'Montserrat',sans-serif;cursor:pointer;transition:filter .2s,transform .1s}
+.lg__btn:hover:not(:disabled){filter:brightness(1.07)}
+.lg__btn:active:not(:disabled){transform:scale(.97)}
+.lg__btn:disabled{opacity:.6;cursor:wait}
+.lg__links{margin-top:18px;text-align:center;font:300 11px/1.9 'Montserrat',sans-serif;color:#000}
+.lg__links a{color:#1a73e8;font-weight:500;margin-left:4px;text-decoration:none}
+.lg__links a:hover{text-decoration:underline}
+.lg__admin{margin-top:16px;text-align:center;font:400 11px 'Montserrat',sans-serif}
+.lg__admin a{color:#7a5a1c;text-decoration:none}
+.lg__admin a:hover{text-decoration:underline}
+
+/* ---------- Panel oranye "Hello, Friend!" ---------- */
+.lg__hello{position:absolute;right:0;top:-3px;width:357px;height:480px;background:#f9a824;color:#fff;text-align:center;
+  border-radius:150px 30px 30px 150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 30px}
+.lg__hello h2{font:700 32px 'Montserrat',sans-serif;margin:0 0 12px;color:#fff}
+.lg__hello p{font:700 12px/1.4 'Montserrat',sans-serif;margin:0;color:#fff}
+
+/* ---------- Halaman pendaftaran (kartu lebih tinggi, form 2 kolom) ---------- */
+.lg__card--daftar{height:auto;min-height:480px}
+.lg__card--daftar .lg__form{width:calc(100% - 300px);padding:28px 24px}
+.lg__card--daftar .lg__hello{width:300px;height:auto;top:-3px;bottom:-3px}
+.lg__grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;width:100%;max-width:440px}
+.lg__grid .lg__field{width:100%;margin-bottom:12px}
+.lg__grid .lg__full{grid-column:1 / -1}
+.lg__file{display:block;width:100%;margin-bottom:12px;font:300 11px 'Montserrat',sans-serif}
+.lg__file span{display:block;margin-bottom:4px}
+.lg__file input{width:100%;font:300 11px 'Montserrat',sans-serif}
+.lg__cek{display:flex;gap:8px;align-items:flex-start;width:100%;max-width:440px;margin:2px 0 8px;font:300 11px/1.4 'Montserrat',sans-serif}
+.lg__cek input{margin-top:2px;accent-color:#f9a824}
+.lg__cek a{color:#1a73e8}
+
+/* ---------- Tablet & smartphone: panel oranye pindah ke bawah ---------- */
+@media (max-width:800px){
+  .lg{padding:16px}
+  .lg__card{height:auto;flex-direction:column;padding-top:32px}
+  .lg__form,.lg__card--daftar .lg__form{width:100%;order:1;padding:0 20px 24px}
+  .lg__hello,.lg__card--daftar .lg__hello{position:static;order:2;width:100%;height:auto;margin-top:0;padding:28px 24px;
+    border-radius:0 0 30px 30px!important}
+  .lg__hello h2{font-size:26px}
+  .lg__grid{grid-template-columns:1fr}
+}
+@media (max-width:380px){
+  .lg__form h1{font-size:26px}
+  .lg__tab{padding:0 14px}
+}

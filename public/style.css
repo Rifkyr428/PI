@@ -1,0 +1,25 @@
+/* ================= RESET (Modul 1 bagian G & Modul 3 bagian C) ================= */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+}
+
+/* ================= CONTOH SELECTOR MODUL 1 ================= */
+.judul {
+  color: rgb(251, 255, 4);
+  font-family: Tahoma;
+  font-size: 25px;
+}
+.subJudul {
+  color: rgb(7, 255, 131);
+  font-family: serif;
+  font-size: 15px;
+}
+
+/* ================= EDITOR QUILL (Modul 7) ================= */
+.ql-editor {
+  min-height: 140px;
+}
