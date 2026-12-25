@@ -19,4 +19,7 @@
   .um-side{width:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px}
   .um-user{margin:0 12px 0 0}
   .um-item{margin:0}
+  .um-side nav{display:flex;flex-wrap:wrap;gap:8px}
 }
+.mk-nav__links a{color:#000;text-decoration:none}
+.mk-nav__links a:hover{color:#ff8d28}

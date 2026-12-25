@@ -21,7 +21,7 @@ const ikonKategori = (nama) => {
   if (n.includes("foto") || n.includes("video")) return { ikon: "camera.svg", warna: "#8800ff" };
   if (n.includes("program") || n.includes("web")) return { ikon: "code.svg", warna: "#26bd47" };
   if (n.includes("ilustrasi")) return { ikon: "pen.svg", warna: "#d71d20" };
-  if (n.includes("tulis")) return { ikon: "score-sheets.svg", warna: "#3f49b4" };
+  if (n.includes("tulis") || n.includes("nulis")) return { ikon: "score-sheets.svg", warna: "#3f49b4" };
   return { ikon: null, warna: "#3f49b4" };
 };
 
@@ -35,10 +35,24 @@ const LANGKAH = [
   ["4", "Terima hasil & beri ulasan", "Pantau pesanan, chat dengan mahasiswa, lalu beri ulasan setelah selesai."],
 ];
 
-// Gambar kartu jasa: foto jasa → foto portofolio mahasiswa → placeholder rapi (juga jika gambar gagal dimuat)
-function Cover({ src, label }) {
+// Gambar bawaan dari src/assets untuk jasa yang belum punya foto
+const gambarKategori = (nama, id) => {
+  const n = (nama || "").toLowerCase();
+  let pilihan = [];
+  if (n.includes("desain")) pilihan = ["rectangle-32.png", "rectangle-31.png"];
+  else if (n.includes("marketing")) pilihan = ["rectangle-30.png"];
+  else if (n.includes("foto") || n.includes("video")) pilihan = ["rectangle-29.png"];
+  else if (n.includes("program") || n.includes("web")) pilihan = ["rectangle-28.png"];
+  else if (n.includes("ilustrasi")) pilihan = ["rectangle-27.png"];
+  else if (n.includes("tulis") || n.includes("nulis")) pilihan = ["rectangle-26.png"];
+  return pilihan.length ? asset(pilihan[Number(id) % pilihan.length]) : "";
+};
+
+// Gambar kartu jasa: foto jasa / portofolio → gambar kategori dari assets → placeholder
+function Cover({ src, label, id }) {
   const [rusak, setRusak] = useState(false);
-  if (!src || rusak) {
+  const gambar = src && !rusak ? urlFile(src) : gambarKategori(label, id);
+  if (!gambar) {
     return (
       <div className="mk-card__cover mk-card__cover--ph">
         <span><ImageIcon size={30} /><small>{label || "Jasa Kreatif"}</small></span>
@@ -47,7 +61,7 @@ function Cover({ src, label }) {
   }
   return (
     <div className="mk-card__cover">
-      <img src={urlFile(src)} alt="" loading="lazy" onError={() => setRusak(true)} />
+      <img src={gambar} alt="" loading="lazy" onError={() => setRusak(true)} />
     </div>
   );
 }
@@ -168,7 +182,7 @@ function Landingpage() {
         <div className="mk-grid">
           {tampil.map((p) => (
             <article className="mk-card" key={p.id}>
-              <Cover src={p.foto || p.foto_portofolio} label={p.nama_kategori} />
+              <Cover src={p.foto || p.foto_portofolio} label={p.nama_kategori} id={p.id} />
               {Number(p.is_prioritas) === 1 && <span className="mk-badge">Prioritas</span>}
 
               <div className="mk-card__body">
