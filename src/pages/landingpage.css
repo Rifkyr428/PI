@@ -145,21 +145,6 @@
 .mk-card__cover--ph span{text-align:center}
 .mk-card__cover--ph small{display:block;margin-top:4px;font:600 11px var(--pop)}
 
-/* ---- revisi: Media Partner (rapi & responsif) ---- */
-.mk-sponsor{padding:40px 20px 56px}
-.mk-sponsor h3{margin:0 0 28px}
-.mk-sponsor__row{max-width:960px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch;justify-content:center}
-.mk-sponsor__card{width:auto;height:110px;padding:16px 24px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:14px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08)}
-.mk-sponsor__card img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
-.mk-sponsor__main{grid-column:1 / -1;justify-self:center;width:min(420px,100%);max-width:none;height:120px;flex-basis:auto;box-shadow:0 4px 8px rgba(0,0,0,.12)}
-@media (max-width:700px){
-  .mk-sponsor{padding:30px 16px 44px}
-  .mk-sponsor__row{grid-template-columns:repeat(2,1fr);gap:14px}
-  .mk-sponsor__card{height:92px;padding:12px 16px}
-  .mk-sponsor__main{height:100px}
-}
-@media (max-width:420px){.mk-sponsor__row{grid-template-columns:1fr}}
-
 /* ---- revisi: header dipakai juga di luar ".mk" + lonceng notifikasi + profil penyedia ---- */
 .mk-nav{--orange:#ff8d28;--line:#e2e2e2;--pop:'Poppins',sans-serif;--mont:'Montserrat',sans-serif;--muted:rgba(159,159,159,.93)}
 .mk-nav button{border:0;font:inherit;cursor:pointer}
@@ -169,3 +154,53 @@
 .mk-seller{text-decoration:none}
 a.mk-seller:hover b{color:var(--orange)}
 a.mk-seller:hover small{text-decoration:underline}
+
+/* ================= Sesuai frame Figma "kategori-semua" (lebar 1440px) ================= */
+.mk-ads{height:372px;padding-top:0}
+.mk-hero{padding:42px 10px 28px}
+.mk-hero p{margin-top:40px}
+.mk-hero .mk-btn{margin-top:94px}
+
+/* Kartu jasa: 3 kolom, 400 x 500 */
+.mk-services{padding:56px 20px 90px}
+.mk-services h2{margin-bottom:72px}
+.mk-grid{grid-template-columns:repeat(3,minmax(0,400px));justify-content:center;gap:52px clamp(20px,4.7vw,68px)}
+.mk-card{min-height:500px}
+.mk-card__cover{height:140px;flex-shrink:0}
+.mk-card__body{padding:21px 21px 0}
+.mk-seller__foto{width:50px;height:50px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.mk-card h3{margin-top:22px;min-height:42px}
+.mk-card__foot{padding:0 21px 32px}
+
+/* Media Partner: 1 logo besar di atas, 3 di bawah */
+.mk-sponsor{padding:12px 20px 34px}
+.mk-sponsor h3{margin:0 0 26px}
+.mk-sponsor__row{max-width:1134px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,300px));justify-content:center;gap:20px clamp(14px,8vw,117px)}
+.mk-sponsor__card{width:auto;height:145px;display:flex;align-items:center;justify-content:center;padding:20px 24px;overflow:hidden;box-shadow:0 4px 4px rgba(0,0,0,.25)}
+.mk-sponsor__card img{width:auto;height:auto;max-width:100%;max-height:100%}
+.mk-sponsor__main{grid-column:1 / -1;justify-self:center;width:min(533px,100%);height:146px}
+
+@media (min-width:1200px){
+  .mk .mk-nav__inner{gap:0;padding:0 160px 0 15px}
+  .mk .mk-nav__links{margin-left:56px;gap:46px}
+  .mk .mk-search{flex:0 1 300px;margin-left:125px}
+  .mk .mk-nav__actions{margin-left:auto}
+  .mk-footer__cols{max-width:1200px;grid-template-columns:415fr 256fr 275fr 254fr;gap:0}
+}
+@media (max-width:1000px){
+  .mk-ads{height:auto}
+  .mk-grid{grid-template-columns:repeat(2,minmax(0,400px))}
+  .mk-services h2{margin-bottom:36px}
+  .mk-hero .mk-btn{margin-top:40px}
+  .mk-hero p{margin-top:20px}
+}
+@media (max-width:700px){
+  .mk-grid{grid-template-columns:minmax(0,400px)}
+  .mk-sponsor__row{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .mk-sponsor__card{height:92px;padding:12px 16px}
+  .mk-sponsor__main{height:100px}
+}
+
+/* Pop-up dipakai juga di luar ".mk" (mis. dashboard mahasiswa) */
+.mk-modal{--orange:#ff8d28;--green:#26bd47;--pop:'Poppins',sans-serif;--mont:'Montserrat',sans-serif;text-align:left;color:#000}
+.mk-modal button{border:0;cursor:pointer}

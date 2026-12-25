@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 // BrowserRouter → pembungkus routing, Routes → kumpulan route, Route → definisi URL
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import './App.css'
@@ -11,7 +12,7 @@ import UmkmLayout from './Layouts/UmkmLayout.jsx'
 import RequireRole from './components/RequireRole.jsx'
 
 // ===== Halaman publik =====
-import Landingpage from './pages/landingpage.jsx'
+import Landingpage from './pages/Landingpage.jsx'
 import Login from './pages/Login.jsx'
 import Daftar from './pages/Daftar.jsx'
 import DaftarMahasiswa from './pages/DaftarMahasiswa.jsx'

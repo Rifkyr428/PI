@@ -1,0 +1,16 @@
+.pf{margin-top:-8px}
+.pf__head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;padding-right:0}
+.pf__head h2{margin:0;font:700 22px 'Poppins',sans-serif;color:#000}
+.pf__btn{height:34px;min-width:149px;padding:0 14px;border:0;border-radius:8px;background:#f89f51;color:#fff;font:600 12px 'Poppins',sans-serif;cursor:pointer}
+.pf__btn:hover{filter:brightness(1.07)}
+.pf__form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-items:center;background:#fff;border:1px solid #e2e2e2;border-radius:10px;padding:16px;margin-bottom:20px}
+.pf__form img{max-height:140px;border-radius:8px}
+.pf__form small{grid-column:1 / -1;color:#9a3412}
+.pf__form .pf__btn{justify-self:start}
+.pf__grid{display:flex;flex-wrap:wrap;gap:24px;margin-left:-4px}
+.pf__card{width:348px;max-width:100%;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 3px 5px rgba(0,0,0,.25)}
+.pf__gbr{display:block;width:100%;height:149px;object-fit:cover}
+.pf__gbr--kosong{display:grid;place-items:center;background:linear-gradient(135deg,#fff7ed,#fed7aa);color:#9a3412;font:600 13px 'Poppins',sans-serif}
+.pf__kaki{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:8px 12px;font:500 12px 'Poppins',sans-serif}
+.pf__kaki button{flex-shrink:0;height:26px;padding:0 14px;border:1px solid #dc3545;border-radius:999px;background:#fff;color:#dc3545;font:500 11px 'Poppins',sans-serif;cursor:pointer}
+.pf__kaki button:hover{background:#dc3545;color:#fff}

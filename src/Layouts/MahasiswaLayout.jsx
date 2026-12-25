@@ -45,7 +45,7 @@ function MahasiswaLayout() {
         </div>
 
         <div className="mh-user">
-          <Avatar src={urlFile(user?.foto)} nama={user?.nama || "?"} size={32} />
+          <Avatar src={urlFile(user?.foto) || asset("ellipse-9.png")} nama={user?.nama || "?"} size={32} />
           <div>
             <b>{user?.nama}</b>
             <small><BadgeCheck size={11} /> Terverifikasi</small>

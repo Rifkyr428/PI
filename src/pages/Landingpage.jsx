@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { Image as ImageIcon } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 
@@ -7,7 +6,6 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import SyaratModal from "../components/SyaratModal";
 import OrderModal from "../components/OrderModal";
-import { Avatar } from "../components/ui.jsx";
 import { asset } from "../utils/asset";
 import { getUser } from "../utils/auth";
 import { http, pesanError, rupiah, urlFile } from "../utils/api";
@@ -25,8 +23,41 @@ const ikonKategori = (nama) => {
   return { ikon: null, warna: "#3f49b4" };
 };
 
-const bersihkanHtml = (h) => (h || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-const KUNCI_SYARAT = "mahakarya_syarat_ok";
+const bersihkanHtml = (h) =>
+  (h || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+
+// Susunan kartu sesuai frame Figma "kategori-semua": urutan kategori, gambar kartu, dan foto lingkaran.
+// Gambar dari assets hanya dipakai jika mahasiswa belum mengunggah foto sendiri.
+const TAMPILAN = [
+  { cocok: /desain/i, gambar: ["rectangle-32.png", "rectangle-31.png"], wajah: ["ellipse-9.png", "ellipse-8.png"] },
+  { cocok: /marketing/i, gambar: ["rectangle-30.png"], wajah: ["ellipse-7.png"] },
+  { cocok: /foto|video/i, gambar: ["rectangle-29.png"], wajah: ["ellipse-6.png"] },
+  { cocok: /program|web/i, gambar: ["rectangle-28.png"], wajah: ["ellipse-5.png"] },
+  { cocok: /ilustrasi/i, gambar: ["rectangle-27.png"], wajah: ["ellipse-4.png"] },
+  { cocok: /nulis|tulis/i, gambar: ["rectangle-26.png"], wajah: ["ellipse-3.png"] },
+];
+const urutanKategori = (p) => {
+  const i = TAMPILAN.findIndex((t) => t.cocok.test(p.nama_kategori || ""));
+  return i < 0 ? TAMPILAN.length : i;
+};
+// Urut: kategori → prioritas → jasa terlama
+const urutkanJasa = (daftar) =>
+  [...daftar].sort(
+    (a, b) =>
+      urutanKategori(a) - urutanKategori(b) ||
+      Number(b.is_prioritas) - Number(a.is_prioritas) ||
+      Number(a.id) - Number(b.id)
+  );
+// Beri tiap jasa gambar & wajah bawaan; tetap sama saat tab kategori atau pencarian berubah
+const beriTampilan = (daftar) => {
+  const hitung = {};
+  return urutkanJasa(daftar).map((p) => {
+    const i = urutanKategori(p);
+    const t = TAMPILAN[i] || TAMPILAN[0];
+    const n = (hitung[i] = (hitung[i] ?? -1) + 1);
+    return { ...p, gambarBawaan: asset(t.gambar[n % t.gambar.length]), wajahBawaan: asset(t.wajah[n % t.wajah.length]) };
+  });
+};
 
 const LANGKAH = [
   ["1", "Pilih jasa", "Telusuri jasa kreatif dari mahasiswa berbakat sesuai kebutuhan usaha Anda."],
@@ -35,34 +66,11 @@ const LANGKAH = [
   ["4", "Terima hasil & beri ulasan", "Pantau pesanan, chat dengan mahasiswa, lalu beri ulasan setelah selesai."],
 ];
 
-// Gambar bawaan dari src/assets untuk jasa yang belum punya foto
-const gambarKategori = (nama, id) => {
-  const n = (nama || "").toLowerCase();
-  let pilihan = [];
-  if (n.includes("desain")) pilihan = ["rectangle-32.png", "rectangle-31.png"];
-  else if (n.includes("marketing")) pilihan = ["rectangle-30.png"];
-  else if (n.includes("foto") || n.includes("video")) pilihan = ["rectangle-29.png"];
-  else if (n.includes("program") || n.includes("web")) pilihan = ["rectangle-28.png"];
-  else if (n.includes("ilustrasi")) pilihan = ["rectangle-27.png"];
-  else if (n.includes("tulis") || n.includes("nulis")) pilihan = ["rectangle-26.png"];
-  return pilihan.length ? asset(pilihan[Number(id) % pilihan.length]) : "";
-};
-
-// Gambar kartu jasa: foto jasa / portofolio → gambar kategori dari assets → placeholder
-function Cover({ src, label, id }) {
+// Gambar: coba foto unggahan dulu; jika kosong atau gagal dimuat, pakai gambar dari assets
+function Gambar({ unggahan, bawaan, className }) {
   const [rusak, setRusak] = useState(false);
-  const gambar = src && !rusak ? urlFile(src) : gambarKategori(label, id);
-  if (!gambar) {
-    return (
-      <div className="mk-card__cover mk-card__cover--ph">
-        <span><ImageIcon size={30} /><small>{label || "Jasa Kreatif"}</small></span>
-      </div>
-    );
-  }
   return (
-    <div className="mk-card__cover">
-      <img src={gambar} alt="" loading="lazy" onError={() => setRusak(true)} />
-    </div>
+    <img className={className} src={unggahan && !rusak ? urlFile(unggahan) : bawaan} alt="" loading="lazy" onError={() => setRusak(true)} />
   );
 }
 
@@ -77,14 +85,14 @@ function Landingpage() {
   const [memuat, setMemuat] = useState(true);
   const [galat, setGalat] = useState("");
   const [pilih, setPilih] = useState(null); // jasa yang sedang dipesan (pop-up pemesanan)
-  // Syarat & Ketentuan tampil sekali saja (sampai pengguna menekan "Lanjutkan")
-  const [syarat, setSyarat] = useState(() => !localStorage.getItem(KUNCI_SYARAT));
+  // Syarat & Ketentuan dari tautan footer (pop-up setelah login diatur SyaratSetelahLogin)
+  const [syarat, setSyarat] = useState(false);
 
   // Ambil jasa & kategori dari database
   useEffect(() => {
     Promise.all([http.get("/get_produk.php", { params: { status: "aktif" } }), http.get("/get_kategori.php")])
       .then(([p, k]) => {
-        setProduk(p.data);
+        setProduk(beriTampilan(p.data));
         setKategori([...k.data].reverse().map((x) => x.nama_kategori));
       })
       .catch((e) => setGalat(pesanError(e, "Gagal memuat jasa.")))
@@ -128,11 +136,6 @@ function Landingpage() {
       return;
     }
     setPilih(p);
-  };
-
-  const tutupSyarat = () => {
-    localStorage.setItem(KUNCI_SYARAT, "1");
-    setSyarat(false);
   };
 
   return (
@@ -182,18 +185,20 @@ function Landingpage() {
         <div className="mk-grid">
           {tampil.map((p) => (
             <article className="mk-card" key={p.id}>
-              <Cover src={p.foto || p.foto_portofolio} label={p.nama_kategori} id={p.id} />
+              <div className="mk-card__cover">
+                <Gambar unggahan={p.foto || p.foto_portofolio} bawaan={p.gambarBawaan} />
+              </div>
               {Number(p.is_prioritas) === 1 && <span className="mk-badge">Prioritas</span>}
 
               <div className="mk-card__body">
                 {p.id_mahasiswa ? (
                   <Link className="mk-seller" to={`/penyedia/${p.id_mahasiswa}`} title="Lihat profil mahasiswa">
-                    <Avatar src={urlFile(p.foto_penjual)} nama={p.penjual || "?"} size={50} />
+                    <Gambar className="mk-seller__foto" unggahan={p.foto_penjual} bawaan={p.wajahBawaan} />
                     <div><b>{p.penjual}</b><small>{p.kampus}</small></div>
                   </Link>
                 ) : (
                   <div className="mk-seller">
-                    <Avatar nama="Admin" size={50} />
+                    <Gambar className="mk-seller__foto" bawaan={p.wajahBawaan} />
                     <div><b>Admin Mahakarya</b></div>
                   </div>
                 )}
@@ -248,7 +253,7 @@ function Landingpage() {
       </section>
 
       <Footer kategori={kategori} onBukaSyarat={() => setSyarat(true)} onPilihKategori={pilihKategori} />
-      <SyaratModal buka={syarat} tutup={tutupSyarat} />
+      <SyaratModal buka={syarat} tutup={() => setSyarat(false)} />
       {pilih && <OrderModal jasa={pilih} onClose={() => setPilih(null)} />}
     </div>
   );

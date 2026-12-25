@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 const KUNCI = { user: "mahakarya_user", admin: "mahakarya_admin" };
+export const KUNCI_SYARAT_TUNGGU = "mahakarya_syarat_tunggu";
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost/backend_pi";
 
 export const bacaSesi = (jenis) => {
@@ -120,6 +121,9 @@ export async function login(masukOrPayload, passwordArg, modeOrRoleArg, peranArg
   const sesiData = isAdmin
     ? { admin: userObj, user: userObj, token: data.token || "" }
     : { user: userObj, token: data.token || "" };
+
+  // Tandai agar Syarat & Ketentuan muncul setelah login (bukan untuk admin)
+  if (!isAdmin) localStorage.setItem(KUNCI_SYARAT_TUNGGU, "1");
 
   simpanSesi(jenis, sesiData);
   return userObj;
