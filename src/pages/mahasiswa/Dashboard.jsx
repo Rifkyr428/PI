@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { bacaSesi, logoutUser } from "../../utils/auth";
+import { Wallet, TrendingUp, Users, Briefcase } from "lucide-react";
 import { asset } from "../../utils/asset.js";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost/backend_pi";
 const rupiah = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
 const kartu = { background: "#fff", border: "1px solid #eceef2", borderRadius: 14, padding: 16 };
 
-const FALLBACK_DASHBOARD = {
+// Data contoh: dipakai selama database belum punya datanya
+const CONTOH = {
   nama_user: "Jefri",
   ringkasan: {
     pendapatan_bersih: 450000,
@@ -50,7 +52,7 @@ const FALLBACK_DASHBOARD = {
       komentar:
         "Hasilnya sangat memuaskan! Rifky sangat profesional dan responsif. Logo yang dibuat sesuai dengan ekspektasi bahkan melebihi. Highly recommended!",
       untuk: "Desain Logo",
-      foto: asset("ellipse-3.png"),
+      foto: asset("ellipse-4.png"),
     },
     {
       id: 2,
@@ -60,7 +62,7 @@ const FALLBACK_DASHBOARD = {
       komentar:
         "Sangat puas dengan hasilnya! Rifky bekerja secara profesional, komunikatif, dan cepat merespons. Desain logo yang dihasilkan sesuai dengan kebutuhan saya, bahkan melampaui ekspektasi. Sangat direkomendasikan!",
       untuk: "Desain Logo",
-      foto: "",
+      foto: asset("ellipse-8.png"),
     },
   ],
 };
@@ -68,7 +70,7 @@ const FALLBACK_DASHBOARD = {
 function BintangOranye({ jumlah = 5 }) {
   const total = Math.max(0, Math.min(5, Number(jumlah || 5)));
   return (
-    <span style={{ color: "#ff8f28", fontSize: 16, letterSpacing: 4, lineHeight: 1 }} aria-label={`${total} dari 5 bintang`}>
+    <span style={{ color: "#ff8f28", fontSize: 24, letterSpacing: 8, marginRight: "clamp(0px, 10vw, 140px)", lineHeight: 1 }} aria-label={`${total} dari 5 bintang`}>
       {"★".repeat(total)}
       {"☆".repeat(5 - total)}
     </span>
@@ -91,8 +93,8 @@ function AvatarPengulas({ nama, foto }) {
         alt={nama}
         onError={() => setGagalFoto(true)}
         style={{
-          width: 44,
-          height: 44,
+          width: 60,
+          height: 60,
           borderRadius: "50%",
           objectFit: "cover",
           flexShrink: 0,
@@ -105,8 +107,8 @@ function AvatarPengulas({ nama, foto }) {
   return (
     <div
       style={{
-        width: 44,
-        height: 44,
+        width: 60,
+        height: 60,
         borderRadius: "50%",
         background: "#fff3e6",
         color: "#ea580c",
@@ -127,46 +129,41 @@ function AvatarPengulas({ nama, foto }) {
 export default function DashboardMahasiswa() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
-  const [infoFallback, setInfoFallback] = useState("");
 
   useEffect(() => {
     const sesi = bacaSesi("user");
     const token = sesi?.token;
-    const namaSesi = sesi?.user?.nama || sesi?.nama || FALLBACK_DASHBOARD.nama_user;
     if (!token) return logoutUser();
 
-    fetch(`${API_BASE}/dashboar_mahasiswa.php`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then(async (res) => {
-        if (res.status === 401) return logoutUser();
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.message || "Gagal memuat dashboard");
-        if (json && json.ringkasan) {
+    let batal = false;
+    const muat = () =>
+      fetch(`${API_BASE}/dashboar_mahasiswa.php`, { headers: { Authorization: `Bearer ${token}` } })
+        .then(async (res) => {
+          if (res.status === 401) return logoutUser();
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.message || "Gagal memuat dashboard");
+          if (batal) return;
+          setError("");
+          const r = json.ringkasan || {};
+          const adaAsli = ["pendapatan_bersih", "pesanan_aktif", "pesanan_selesai", "jumlah_ulasan"].some((k) => Number(r[k]) > 0);
           setData({
-            nama_user: json.nama_user || namaSesi,
-            ringkasan: { ...FALLBACK_DASHBOARD.ringkasan, ...json.ringkasan },
-            visibilitas: { ...FALLBACK_DASHBOARD.visibilitas, ...(json.visibilitas || {}) },
-            pesanan_aktif:
-              Array.isArray(json.pesanan_aktif) && json.pesanan_aktif.length > 0
-                ? json.pesanan_aktif
-                : FALLBACK_DASHBOARD.pesanan_aktif,
-            ulasan_terbaru:
-              Array.isArray(json.ulasan_terbaru) && json.ulasan_terbaru.length > 0
-                ? json.ulasan_terbaru
-                : FALLBACK_DASHBOARD.ulasan_terbaru,
+            nama_user: json.nama_user || sesi.user?.nama || CONTOH.nama_user,
+            ringkasan: adaAsli ? { pendapatan_bersih: 0, pesanan_aktif: 0, pesanan_selesai: 0, rating_rata: 0, jumlah_ulasan: 0, ...r } : CONTOH.ringkasan,
+            visibilitas: { ...CONTOH.visibilitas, ...(json.visibilitas || {}) },
+            pesanan_aktif: json.pesanan_aktif?.length ? json.pesanan_aktif : CONTOH.pesanan_aktif,
+            ulasan_terbaru: json.ulasan_terbaru?.length ? json.ulasan_terbaru : CONTOH.ulasan_terbaru,
           });
-        } else {
-          setData({ ...FALLBACK_DASHBOARD, nama_user: namaSesi });
-        }
-      })
-      .catch((err) => {
-        setInfoFallback(err.message || "Menampilkan data ringkasan lokal sementara.");
-        setData({ ...FALLBACK_DASHBOARD, nama_user: namaSesi });
-      });
+        })
+        .catch((err) => {
+          if (batal) return;
+          setError(err.message || "Gagal memuat dashboard");
+          setData((lama) => lama || { ...CONTOH, nama_user: sesi.user?.nama || CONTOH.nama_user });
+        });
+    muat();
+    const t = setInterval(muat, 30000); // pesanan & ulasan baru dari UMKM ikut masuk
+    return () => { batal = true; clearInterval(t); };
   }, []);
 
-  if (error) return <p style={{ padding: 24, color: "#c22" }}>{error}</p>;
   if (!data) return <p style={{ padding: 24 }}>Memuat ringkasan performa...</p>;
 
   const { nama_user, ringkasan: r, visibilitas: v, pesanan_aktif, ulasan_terbaru } = data;
@@ -188,11 +185,8 @@ export default function DashboardMahasiswa() {
   };
 
   return (
-    <div style={{ padding: "22px 24px 32px", background: "#f8f9fb", minHeight: "100%", display: "grid", gap: 18 }}>
-      {/* Judul Halaman */}
-      <div style={{ borderBottom: "1px solid #eceef2", paddingBottom: 14 }}>
-        <h1 style={{ color: "#ff8f28", margin: 0, fontSize: 22, fontWeight: 700 }}>Dashboard</h1>
-      </div>
+    <div style={{ padding: "22px 20px 40px 34px", background: "#f8f9fb", minHeight: "100%", display: "grid", alignContent: "start", gap: 20 }}>
+      {error && <div style={{ fontSize: 12, color: "#9a3412" }}>Server belum bisa dihubungi, menampilkan data contoh.</div>}
 
       {/* Sapaan Pengguna */}
       <div>
@@ -203,21 +197,6 @@ export default function DashboardMahasiswa() {
           Berikut ringkasan performa jasa anda
         </p>
       </div>
-
-      {infoFallback && (
-        <div
-          style={{
-            background: "#fff7ed",
-            border: "1px solid #fed7aa",
-            color: "#9a3412",
-            borderRadius: 12,
-            padding: "10px 14px",
-            fontSize: 12,
-          }}
-        >
-          {infoFallback}
-        </div>
-      )}
 
       {/* Banner Promo Oranye */}
       <div
@@ -256,7 +235,9 @@ export default function DashboardMahasiswa() {
               Tingkatkan Visibilitas Jasa Anda!
             </div>
             <div style={{ fontSize: 12, opacity: 0.95, marginTop: 2 }}>
-              Rating {v.syarat_rating} ✓ — Anda memenuhi syarat Jasa Prioritas
+              {Number(r.jumlah_ulasan) > 0
+                ? `Rating ${Number(r.rating_rata).toFixed(1)}${v.aktif ? " ✓ — Anda memenuhi syarat Jasa Prioritas" : ""}`
+                : "Belum ada ulasan. Selesaikan pesanan untuk mendapatkan rating."}
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
               <span
@@ -294,25 +275,10 @@ export default function DashboardMahasiswa() {
       </div>
 
       {/* 4 Kartu Statistik */}
-      <div style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fit, minmax(195px, 1fr))" }}>
+      <div style={{ display: "grid", gap: 30, gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))" }}>
         {/* 1. Pendapatan Bersih */}
-        <div style={{ ...kartu, display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 128 }}>
-          <div
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: 8,
-              background: "#dcfce7",
-              color: "#16a34a",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 14,
-              fontWeight: 700,
-            }}
-          >
-            💳
-          </div>
+        <div style={{ ...kartu, display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 160 }}>
+          <div className="mh-stat__ico" style={{ background: "#22b14c", marginBottom: 0 }}><Wallet /></div>
           <div style={{ marginTop: 14 }}>
             <div style={{ fontSize: 18, fontWeight: 700, color: "#111827" }}>
               {rupiah(r.pendapatan_bersih)}
@@ -323,50 +289,20 @@ export default function DashboardMahasiswa() {
         </div>
 
         {/* 2. Pesanan Aktif */}
-        <div style={{ ...kartu, display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 128 }}>
-          <div
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: 8,
-              background: "#ffedd5",
-              color: "#ea580c",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 14,
-              fontWeight: 700,
-            }}
-          >
-            📈
-          </div>
+        <div style={{ ...kartu, display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 160 }}>
+          <div className="mh-stat__ico" style={{ background: "#ff8f28", marginBottom: 0 }}><TrendingUp /></div>
           <div style={{ marginTop: 14 }}>
             <div style={{ fontSize: 18, fontWeight: 700, color: "#111827" }}>{r.pesanan_aktif}</div>
             <div style={{ fontSize: 12, color: "#4b5563", marginTop: 2 }}>Pesanan Aktif</div>
             <div style={{ fontSize: 10.5, color: "#ea580c", fontWeight: 600, marginTop: 2 }}>
-              {r.pesanan_aktif_badge || "+2 Sedang Berjalan"}
+              {r.pesanan_aktif_badge || ""}
             </div>
           </div>
         </div>
 
         {/* 3. Pesanan Selesai */}
-        <div style={{ ...kartu, display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 128 }}>
-          <div
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: 8,
-              background: "#ffedd5",
-              color: "#ea580c",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 14,
-              fontWeight: 700,
-            }}
-          >
-            👥
-          </div>
+        <div style={{ ...kartu, display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 160 }}>
+          <div className="mh-stat__ico" style={{ background: "#ff8f28", marginBottom: 0 }}><Users /></div>
           <div style={{ marginTop: 14 }}>
             <div style={{ fontSize: 18, fontWeight: 700, color: "#111827" }}>{r.pesanan_selesai}</div>
             <div style={{ fontSize: 12, color: "#4b5563", marginTop: 2 }}>Pesanan Selesai</div>
@@ -374,26 +310,11 @@ export default function DashboardMahasiswa() {
         </div>
 
         {/* 4. Rating Rata-Rata */}
-        <div style={{ ...kartu, display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 128 }}>
+        <div style={{ ...kartu, display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 160 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div
-              style={{
-                width: 30,
-                height: 30,
-                borderRadius: 8,
-                background: "#ffedd5",
-                color: "#ea580c",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 14,
-                fontWeight: 700,
-              }}
-            >
-              💼
-            </div>
+            <div className="mh-stat__ico" style={{ background: "#ff8f28", marginBottom: 0 }}><Briefcase /></div>
             <span style={{ fontSize: 11, fontWeight: 600, color: "#16a34a" }}>
-              {r.jumlah_kategori || 8} kategori
+              {r.jumlah_kategori ? `${r.jumlah_kategori} kategori` : ""}
             </span>
           </div>
           <div style={{ marginTop: 14 }}>
@@ -409,7 +330,7 @@ export default function DashboardMahasiswa() {
       </div>
 
       {/* Card Pesanan Aktif */}
-      <div style={{ ...kartu, padding: 0, overflow: "hidden" }}>
+      <div style={{ ...kartu, padding: 0, overflow: "hidden", minHeight: 330, marginTop: 10, boxShadow: "0 3px 5px rgba(0,0,0,.18)" }}>
         <div style={{ padding: "14px 20px", borderBottom: "1px solid #eceef2" }}>
           <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#111827" }}>Pesanan Aktif</h3>
         </div>
@@ -425,7 +346,7 @@ export default function DashboardMahasiswa() {
                 gridTemplateColumns: "95px minmax(140px, 1.2fr) minmax(110px, 1fr) 110px 85px",
                 alignItems: "center",
                 gap: 12,
-                padding: "13px 0",
+                padding: "7px 0",
                 borderBottom: idx < pesanan_aktif.length - 1 ? "1px solid #f1f3f5" : "none",
                 fontSize: 13,
               }}
@@ -454,7 +375,7 @@ export default function DashboardMahasiswa() {
       </div>
 
       {/* Card Ulasan Terbaru */}
-      <div style={{ ...kartu, padding: 0, overflow: "hidden" }}>
+      <div style={{ ...kartu, padding: 0, overflow: "hidden", minHeight: 440, boxShadow: "0 3px 5px rgba(0,0,0,.18)" }}>
         <div style={{ padding: "14px 20px", borderBottom: "1px solid #eceef2" }}>
           <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#111827" }}>Ulasan Terbaru</h3>
         </div>

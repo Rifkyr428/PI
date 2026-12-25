@@ -7,9 +7,11 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js'
 
 import './index.css'
 import App from './App.tsx'
+import SyaratSetelahLogin from './components/SyaratSetelahLogin.jsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
+    <SyaratSetelahLogin />
   </StrictMode>,
 )

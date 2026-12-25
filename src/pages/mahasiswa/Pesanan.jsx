@@ -1,77 +1,78 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { http, pesanError } from "../../utils/api";
+import { http, pesanError, rupiah, urlFile } from "../../utils/api";
 import { formatRupiah, TARIF_MONETISASI } from "../../utils/laporanAcuan.js";
 import { asset } from "../../utils/asset.js";
 
+// Pesanan contoh: selalu tampil di bawah pesanan asli, perubahannya hanya di layar
 const PESANAN_AWAL = [
   {
-    id: 1,
+    id: "contoh-1",
+    contoh: true,
     kode: "ORD-001",
     klien: "Lutfi",
     klienId: 11,
     tanggalOrder: "08 Jul 2026",
-    fotoKlien: "",
+    fotoKlien: asset("ellipse-6.png"),
     jasa: "Desain Logo",
     brief: "Logo untuk brand Tahu Jeletot, warna merah & kuning",
-    hargaSatuan: 100000,
+    harga: 100000,
     jumlah: 1,
-    status: "In Progress",
-    filterKey: "Sedang dikerjakan",
+    status: "in_progress",
     deadline: "15 Jul 2026",
     sisaHari: "7hari lagi",
     fileHasil: "",
     catatanHasil: "",
   },
   {
-    id: 2,
+    id: "contoh-2",
+    contoh: true,
     kode: "ORD-002",
     klien: "Reggie",
     klienId: 12,
     tanggalOrder: "15 Jul 2026",
-    fotoKlien: "",
+    fotoKlien: asset("ellipse-5.png"),
     jasa: "Desain Logo",
     brief: "Logo untuk brand Coffee, warna Coklat & Hijau",
-    hargaSatuan: 100000,
+    harga: 100000,
     jumlah: 1,
-    status: "Waiting",
-    filterKey: "Menunggu",
+    status: "waiting",
     deadline: "23 Jul 2026",
     sisaHari: "7hari lagi",
     fileHasil: "",
     catatanHasil: "",
   },
   {
-    id: 3,
+    id: "contoh-3",
+    contoh: true,
     kode: "ORD-003",
     klien: "Anisa Dwi Safitri",
     klienId: 13,
     tanggalOrder: "01 Jun 2026",
-    fotoKlien: asset("ellipse-3.png"),
+    fotoKlien: asset("ellipse-4.png"),
     jasa: "Desain Logo",
     brief: "Logo untuk brand Seblak, warna oren & kuning",
-    hargaSatuan: 100000,
+    harga: 100000,
     jumlah: 1,
-    status: "Completed",
-    filterKey: "Selesai",
+    status: "completed",
     deadline: "08 Jun 2026",
     sisaHari: "7hari lagi",
     fileHasil: "logo_seblak_final.zip",
     catatanHasil: "File master dan aset siap pakai sudah dikirim.",
   },
   {
-    id: 4,
+    id: "contoh-4",
+    contoh: true,
     kode: "ORD-004",
     klien: "Windah Basudara",
     klienId: 14,
     tanggalOrder: "08 Jun 2026",
-    fotoKlien: "",
+    fotoKlien: asset("ellipse-8.png"),
     jasa: "Desain Logo",
     brief: "Logo untuk brand warnet, warna merah & hitam",
-    hargaSatuan: 100000,
+    harga: 100000,
     jumlah: 1,
-    status: "Revision",
-    filterKey: "Revisi",
+    status: "revision",
     deadline: "15 Jun 2026",
     sisaHari: "7hari lagi",
     fileHasil: "",
@@ -84,19 +85,43 @@ const TAB_FILTER = [
   "Menunggu",
   "Sedang dikerjakan",
   "Revisi",
-  "Terikirim",
+  "Terkirim",
   "Selesai",
 ];
 
-function normalisasiFilterKey(statusStr) {
-  const s = String(statusStr || "").toLowerCase();
-  if (s.includes("wait") || s.includes("menunggu")) return "Menunggu";
-  if (s.includes("progress") || s.includes("dikerjakan")) return "Sedang dikerjakan";
-  if (s.includes("revis")) return "Revisi";
-  if (s.includes("kirim") || s.includes("terikirim") || s.includes("sent")) return "Terikirim";
-  if (s.includes("complet") || s.includes("selesai")) return "Selesai";
-  return "Semua";
-}
+// Judul kartu mengikuti Figma
+const JUDUL_STATUS = {
+  pending: "Pending", waiting: "Waiting", in_progress: "In Progress", review: "Sent",
+  revision: "Revision", completed: "Completed", cancelled: "Cancelled",
+};
+// Kode status dari server → tab filter
+const TAB_STATUS = {
+  pending: "Menunggu", waiting: "Menunggu", in_progress: "Sedang dikerjakan",
+  revision: "Revisi", review: "Terkirim", completed: "Selesai",
+};
+const tanggal = (t) =>
+  t ? new Date(String(t).replace(" ", "T")).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-";
+const sisaHari = (t, status) => {
+  if (!t || status === "completed" || status === "cancelled") return "";
+  const n = Math.ceil((new Date(String(t).replace(" ", "T")) - Date.now()) / 86400000);
+  return n > 0 ? `${n} hari lagi` : "Lewat tenggat";
+};
+// Baris pesanan server → bentuk yang dipakai halaman ini
+const petakan = (o) => ({
+  id: o.id,
+  kode: o.kode,
+  klien: o.nama_umkm || o.nama_pemesan || o.nama_klien || "Klien UMKM",
+  klienId: o.id_umkm || o.id_pemesan || null,
+  fotoKlien: urlFile(o.foto_umkm || o.foto_pemesan),
+  tanggalOrder: tanggal(o.tanggal_pesan),
+  jasa: o.judul_jasa,
+  brief: o.catatan || "",
+  harga: Number(o.total || 0) - Number(o.biaya_layanan || 0),
+  status: o.status,
+  deadline: tanggal(o.deadline),
+  sisaHari: sisaHari(o.deadline, o.status),
+  fileHasil: o.file_hasil || "",
+});
 
 function temaHeaderStatus(statusStr) {
   const s = String(statusStr || "").toLowerCase();
@@ -184,137 +209,88 @@ function AvatarKlien({ nama, foto }) {
 export default function MahasiswaPesanan({ onBukaChat }) {
   const navigate = useNavigate();
   const [daftar, setDaftar] = useState(PESANAN_AWAL);
+  const [memuat, setMemuat] = useState(true);
+  const [galat, setGalat] = useState("");
   const [tabAktif, setTabAktif] = useState("Semua");
   const [modalKirim, setModalKirim] = useState(null);
   const [modalStatus, setModalStatus] = useState(null);
-  const [statusPilihan, setStatusPilihan] = useState("In Progress");
   const [fileUpload, setFileUpload] = useState(null);
   const [catatan, setCatatan] = useState("");
   const [mengirim, setMengirim] = useState(false);
 
-  useEffect(() => {
-    let aktif = true;
-    http
-      .get("/get_pesanan.php", { params: { role: "mahasiswa" } })
-      .then((res) => {
-        if (!aktif) return;
-        const rows = res?.data?.data;
-        if (Array.isArray(rows) && rows.length > 0) {
-          setDaftar(
-            rows.map((r, idx) => ({
-              id: r.id || idx + 1,
-              kode: r.kode || `ORD-00${idx + 1}`,
-              klien: r.klien || "Klien UMKM",
-              klienId: r.klienId || r.klien_id || idx + 10,
-              tanggalOrder: r.tanggalOrder || r.tanggal_order || "08 Jul 2026",
-              fotoKlien: r.fotoKlien || r.foto_klien || "",
-              jasa: r.jasa || r.judul_jasa || "Desain Logo",
-              brief: r.brief || "",
-              hargaSatuan: Number(r.hargaSatuan || r.harga || 100000),
-              jumlah: Number(r.jumlah || 1),
-              status: r.status || "In Progress",
-              filterKey: normalisasiFilterKey(r.status),
-              deadline: r.deadline || "15 Jul 2026",
-              sisaHari: r.sisaHari || r.sisa_hari || "7hari lagi",
-              fileHasil: r.fileHasil || r.file_hasil || "",
-              catatanHasil: r.catatanHasil || r.catatan_hasil || "",
-            }))
-          );
-        }
-      })
-      .catch(() => {});
-    return () => {
-      aktif = false;
-    };
-  }, []);
+  const muat = useCallback(
+    () =>
+      http
+        .get("/get_pesanan.php", { params: { role: "mahasiswa" } })
+        .then((r) => {
+          const rows = Array.isArray(r.data) ? r.data : r.data?.data || [];
+          setDaftar((lama) => [...rows.map(petakan), ...lama.filter((x) => x.contoh)]);
+          setGalat("");
+        })
+        .catch((e) => setGalat(pesanError(e, "Gagal memuat pesanan.")))
+        .finally(() => setMemuat(false)),
+    []
+  );
 
-  const hasilFilter = useMemo(() => {
-    if (tabAktif === "Semua") return daftar;
-    return daftar.filter(
-      (item) => (item.filterKey || normalisasiFilterKey(item.status)) === tabAktif
-    );
-  }, [daftar, tabAktif]);
+  // Muat saat dibuka, lalu segarkan berkala agar pesanan & revisi dari UMKM masuk
+  useEffect(() => {
+    muat();
+    const t = setInterval(muat, 15000);
+    return () => clearInterval(t);
+  }, [muat]);
+
+  const hasilFilter = useMemo(
+    () => (tabAktif === "Semua" ? daftar : daftar.filter((i) => TAB_STATUS[i.status] === tabAktif)),
+    [daftar, tabAktif]
+  );
 
   const simpanPerubahanStatus = async (e) => {
     e.preventDefault();
-    if (!modalStatus) return;
-
-    const statusBaru = statusPilihan;
-    const filterBaru = normalisasiFilterKey(statusBaru);
-
+    if (modalStatus.contoh) {
+      setDaftar((l) => l.map((x) => (x.id === modalStatus.id ? { ...x, status: "in_progress" } : x)));
+      return setModalStatus(null);
+    }
     try {
-      await http.post("/update_status_pesanan.php", {
-        id: modalStatus.id,
-        status: statusBaru,
-      });
-    } catch {}
-
-    setDaftar((prev) =>
-      prev.map((p) =>
-        p.id === modalStatus.id
-          ? { ...p, status: statusBaru, filterKey: filterBaru }
-          : p
-      )
-    );
-    setModalStatus(null);
+      await http.post("/update_status_pesanan.php", { id: modalStatus.id, status: "in_progress" });
+      setModalStatus(null);
+      await muat();
+    } catch (err) {
+      alert(pesanError(err, "Status gagal diubah."));
+    }
   };
 
   const bukaChatKlien = (item) => {
-    const payload = {
-      id: item.klienId,
-      kode: item.kode,
-      nama: item.klien,
-      jasa: item.jasa,
-    };
-    localStorage.setItem("mahakarya_chat_target", JSON.stringify(payload));
-    if (typeof onBukaChat === "function") onBukaChat(payload);
-    navigate("/mahasiswa/chat", { state: { klien: payload } });
+    const state = item.klienId && !item.contoh ? { kepada: item.klienId, nama: item.klien, jasa: item.jasa } : null;
+    if (typeof onBukaChat === "function") onBukaChat(state);
+    navigate("/mahasiswa/chat", { state });
   };
 
   const kirimHasilPekerjaan = async (e) => {
     e.preventDefault();
-    if (!modalKirim) return;
-    if (!fileUpload) {
-      alert("Pilih file hasil pekerjaan terlebih dahulu (maks. 20 MB).");
-      return;
-    }
-    if (fileUpload.size > 20 * 1024 * 1024) {
-      alert("Ukuran file maksimal 20 MB.");
-      return;
-    }
+    if (!fileUpload) return alert("Pilih file hasil pekerjaan terlebih dahulu (maks. 20 MB).");
+    if (fileUpload.size > 20 * 1024 * 1024) return alert("Ukuran file maksimal 20 MB.");
 
+    if (modalKirim.contoh) {
+      setDaftar((l) => l.map((x) => (x.id === modalKirim.id ? { ...x, status: "review", fileHasil: fileUpload.name } : x)));
+      setFileUpload(null);
+      return setModalKirim(null);
+    }
     setMengirim(true);
-    const namaFile = fileUpload.name;
-
     try {
       const formData = new FormData();
       formData.append("pesanan_id", modalKirim.id);
       formData.append("catatan", catatan);
-      formData.append("file", fileUpload);
-      await http.post("/kirim_file_pesanan.php", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-    } catch (err) {
-      console.warn(pesanError(err));
-    } finally {
-      setDaftar((prev) =>
-        prev.map((p) =>
-          p.id === modalKirim.id
-            ? {
-                ...p,
-                fileHasil: namaFile,
-                catatanHasil: catatan,
-                status: "Completed",
-                filterKey: "Selesai",
-              }
-            : p
-        )
-      );
+      formData.append("file_hasil", fileUpload);
+      await http.post("/kirim_file_pesanan.php", formData);
+      alert(`File "${fileUpload.name}" berhasil dikirim ke ${modalKirim.klien}.`);
       setFileUpload(null);
       setCatatan("");
       setModalKirim(null);
+      await muat();
+    } catch (err) {
+      alert(pesanError(err, "File gagal dikirim."));
+    } finally {
       setMengirim(false);
-      alert(`File "${namaFile}" berhasil dikirim ke ${modalKirim.klien}.`);
     }
   };
 
@@ -322,9 +298,8 @@ export default function MahasiswaPesanan({ onBukaChat }) {
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-    height: 32,
-    minHeight: 32,
-    maxHeight: 32,
+    height: 30,
+    minWidth: 100,
     padding: "0 14px",
     borderRadius: 999,
     border: aktif ? "1px solid #ff8f28" : "1px solid #e5e7eb",
@@ -347,11 +322,10 @@ export default function MahasiswaPesanan({ onBukaChat }) {
     alignItems: "center",
     justifyContent: "center",
     gap: 5,
-    height: 28,
-    minHeight: 28,
-    maxHeight: 28,
+    height: 24,
+    minWidth: 92,
     padding: "0 11px",
-    borderRadius: 8,
+    borderRadius: 999,
     border: "1px solid #fdba74",
     background: "#ffffff",
     color: "#ff8f28",
@@ -368,12 +342,7 @@ export default function MahasiswaPesanan({ onBukaChat }) {
   };
 
   return (
-    <div style={{ padding: "22px 24px 32px", background: "#f8f9fb", minHeight: "100%", display: "grid", gap: 16 }}>
-      {/* Judul Halaman */}
-      <div style={{ borderBottom: "1px solid #eceef2", paddingBottom: 14 }}>
-        <h1 style={{ color: "#ff8f28", margin: 0, fontSize: 22, fontWeight: 700 }}>Pesanan</h1>
-      </div>
-
+    <div style={{ padding: "18px 34px 40px", background: "#f8f9fb", minHeight: "100%", display: "grid", alignContent: "start", gap: 18 }}>
       {/* Subjudul Kelola Pesanan */}
       <div>
         <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#111827" }}>
@@ -399,8 +368,11 @@ export default function MahasiswaPesanan({ onBukaChat }) {
       </div>
 
       {/* Daftar Kartu Pesanan */}
-      <div style={{ display: "grid", gap: 16 }}>
-        {hasilFilter.length === 0 ? (
+      <div style={{ display: "grid", gap: 9, marginTop: 20 }}>
+        {galat && <div style={{ color: "#c92a2a", fontSize: 13 }}>{galat}</div>}
+        {memuat ? (
+          <div style={{ color: "#6b7280", fontSize: 13 }}>Memuat pesanan...</div>
+        ) : hasilFilter.length === 0 ? (
           <div
             style={{
               background: "#fff",
@@ -417,7 +389,7 @@ export default function MahasiswaPesanan({ onBukaChat }) {
         ) : (
           hasilFilter.map((item) => {
             const tema = temaHeaderStatus(item.status);
-            const totalHarga = Number(item.hargaSatuan || 0) * Number(item.jumlah || 1);
+            const totalHarga = item.harga;
             const komisi = Math.round((totalHarga * TARIF_MONETISASI.komisiPersen) / 100);
             const bersih = totalHarga - komisi;
 
@@ -442,7 +414,7 @@ export default function MahasiswaPesanan({ onBukaChat }) {
                     borderBottom: `1px solid ${tema.borderColor}`,
                   }}
                 >
-                  {item.status}
+                  {JUDUL_STATUS[item.status] || item.status}
                 </div>
 
                 {/* Isi Kartu */}
@@ -471,7 +443,7 @@ export default function MahasiswaPesanan({ onBukaChat }) {
 
                     {/* Nominal Harga */}
                     <div style={{ fontWeight: 700, fontSize: 14.5, color: "#ff8f28" }}>
-                      {formatRupiah(totalHarga)}
+                      {rupiah(totalHarga)}
                     </div>
                   </div>
 
@@ -505,20 +477,21 @@ export default function MahasiswaPesanan({ onBukaChat }) {
                       <button
                         type="button"
                         onClick={() => {
+                          if (item.status !== "in_progress" && item.status !== "revision")
+                            return alert("Hasil hanya bisa dikirim saat pesanan In Progress atau Revision.");
                           setModalKirim(item);
-                          setCatatan(item.catatanHasil || "");
+                          setCatatan("");
                         }}
                         style={actionBtnStyle}
                       >
                         <span>📤</span>
                         <span>Kirim Hasil</span>
                       </button>
-
                       <button
                         type="button"
                         onClick={() => {
+                          if (item.status !== "waiting") return alert("Status hanya bisa diubah saat pesanan Waiting.");
                           setModalStatus(item);
-                          setStatusPilihan(item.status || "In Progress");
                         }}
                         style={actionBtnStyle}
                       >
@@ -547,7 +520,7 @@ export default function MahasiswaPesanan({ onBukaChat }) {
                             fontWeight: 600,
                           }}
                         >
-                          File: {item.fileHasil} • Bersih {formatRupiah(bersih)}
+                          Hasil terkirim • Bersih {formatRupiah(bersih)}
                         </span>
                       )}
                     </div>
@@ -592,21 +565,7 @@ export default function MahasiswaPesanan({ onBukaChat }) {
             <p style={{ margin: 0, fontSize: 12, color: "#6b7280" }}>
               Klien: <strong>{modalStatus.klien}</strong> — {modalStatus.jasa}
             </p>
-            <select
-              value={statusPilihan}
-              onChange={(e) => setStatusPilihan(e.target.value)}
-              style={{
-                padding: "8px 12px",
-                borderRadius: 8,
-                border: "1px solid #cbd5e1",
-                fontSize: 13,
-              }}
-            >
-              <option value="Waiting">Waiting (Menunggu)</option>
-              <option value="In Progress">In Progress (Sedang dikerjakan)</option>
-              <option value="Revision">Revision (Revisi)</option>
-              <option value="Completed">Completed (Selesai)</option>
-            </select>
+            <p style={{ margin: 0, fontSize: 13 }}>Terima pesanan ini dan ubah statusnya menjadi <b>Diproses</b>?</p>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 4 }}>
               <button
                 type="button"
@@ -637,7 +596,7 @@ export default function MahasiswaPesanan({ onBukaChat }) {
                   cursor: "pointer",
                 }}
               >
-                Simpan Status
+                Terima & Kerjakan
               </button>
             </div>
           </form>

@@ -8,11 +8,15 @@ import { ArrowLeft, MessageCircle, Paperclip, Send } from "lucide-react";
 import { Avatar } from "./ui.jsx";
 import { http, pesanError, urlFile, waktuRelatif } from "../utils/api";
 import { useUser } from "../utils/auth";
+import { asset } from "../utils/asset";
 import "./ChatBox.css";
 
+// Kontak & pesan contoh (hanya tampil di layar, tidak dikirim ke server). id negatif = contoh.
 const KONTAK_DEMO = [
   {
-    id: 1,
+    id: -1,
+    contoh: true,
+    foto_contoh: asset("ellipse-6.png"),
     id_lawan: 101,
     nama_lawan: "Lutfi",
     judul_jasa: "Tahu Jeletot",
@@ -23,7 +27,9 @@ const KONTAK_DEMO = [
     waktu_terakhir: "09.37",
   },
   {
-    id: 2,
+    id: -2,
+    contoh: true,
+    foto_contoh: asset("ellipse-5.png"),
     id_lawan: 102,
     nama_lawan: "Reggie",
     judul_jasa: "Logic Coffe",
@@ -34,7 +40,9 @@ const KONTAK_DEMO = [
     waktu_terakhir: "10.10",
   },
   {
-    id: 3,
+    id: -3,
+    contoh: true,
+    foto_contoh: asset("ellipse-4.png"),
     id_lawan: 103,
     nama_lawan: "Anisa Dwi Safitri",
     judul_jasa: "Seblak Nisa",
@@ -45,7 +53,9 @@ const KONTAK_DEMO = [
     waktu_terakhir: "Kemarin",
   },
   {
-    id: 4,
+    id: -4,
+    contoh: true,
+    foto_contoh: asset("ellipse-8.png"),
     id_lawan: 104,
     nama_lawan: "Windah",
     judul_jasa: "Warnet Brando",
@@ -58,7 +68,7 @@ const KONTAK_DEMO = [
 ];
 
 const PESAN_DEMO = {
-  1: [
+  [-1]: [
     {
       id: 1001,
       dari: "lawan",
@@ -95,7 +105,7 @@ const PESAN_DEMO = {
       lampiran: "",
     },
   ],
-  2: [
+  [-2]: [
     {
       id: 2001,
       dari: "lawan",
@@ -104,7 +114,7 @@ const PESAN_DEMO = {
       lampiran: "",
     },
   ],
-  3: [
+  [-3]: [
     {
       id: 3001,
       dari: "lawan",
@@ -113,7 +123,7 @@ const PESAN_DEMO = {
       lampiran: "",
     },
   ],
-  4: [
+  [-4]: [
     {
       id: 4001,
       dari: "lawan",
@@ -148,13 +158,12 @@ function ChatBox() {
         id_lawan: Number(lokasi.state.kepada),
         nama_lawan: lokasi.state.nama || "Penyedia jasa",
         judul_jasa: lokasi.state.jasa || "",
-        online: true,
       }
     : null;
 
   const [daftar, setDaftar] = useState(KONTAK_DEMO);
   const [draft, setDraft] = useState(awal);
-  const [aktif, setAktif] = useState(1);
+  const [aktif, setAktif] = useState(awal ? null : -1);
   const [pesanMap, setPesanMap] = useState(PESAN_DEMO);
   const [teks, setTeks] = useState("");
   const [lampiran, setLampiran] = useState(null);
@@ -169,21 +178,19 @@ function ChatBox() {
     try {
       const r = await http.get("/get_percakapan.php");
       const rows = Array.isArray(r.data) ? r.data : r.data?.data;
-      if (Array.isArray(rows) && rows.length > 0) {
+      if (Array.isArray(rows)) {
         const normal = rows.map((x, idx) => ({
           ...x,
           id: Number(x.id || idx + 1),
-          id_lawan: Number(x.id_lawan || x.lawan_id || idx + 100),
+          id_lawan: Number(x.id_lawan || x.lawan_id || 0),
           nama_lawan: x.nama_lawan || x.nama || "Klien",
           judul_jasa: x.judul_jasa || x.brand || "Percakapan",
-          online: x.online !== undefined ? Boolean(x.online) : true,
           belum_dibaca: Number(x.belum_dibaca || x.unread || 0),
         }));
-        setDaftar(normal);
+        setDaftar([...normal, ...KONTAK_DEMO]);
         return normal;
       }
-      setDaftar(KONTAK_DEMO);
-      return KONTAK_DEMO;
+      return [];
     } catch (e) {
       setGalat(pesanError(e));
       return null;
@@ -194,14 +201,14 @@ function ChatBox() {
 
   useEffect(() => {
     muatDaftar().then((d) => {
-      if (!d || !d.length) return;
+      if (!d) return;
       if (awal) {
         const ada = d.find((x) => Number(x.id_lawan) === awal.id_lawan);
         if (ada) {
           setAktif(Number(ada.id));
           setDraft(null);
         }
-      } else if (!aktif) {
+      } else if (d.length) {
         setAktif(Number(d[0].id));
       }
     });
@@ -211,13 +218,13 @@ function ChatBox() {
   }, []);
 
   useEffect(() => {
-    if (!aktif) return;
+    if (!aktif || aktif < 0) return;
     let batal = false;
     const ambil = async () => {
       try {
         const r = await http.get("/get_pesan.php", { params: { id_percakapan: aktif } });
         const rows = Array.isArray(r.data) ? r.data : r.data?.data;
-        if (!batal && Array.isArray(rows) && rows.length > 0) {
+        if (!batal && Array.isArray(rows)) {
           setPesanMap((prev) => ({ ...prev, [aktif]: rows }));
           setGalat("");
         }
@@ -270,45 +277,43 @@ function ChatBox() {
 
     setMengirim(true);
     setGalat("");
+    const isiKirim = isi || `Mengirim lampiran: ${namaFile}`;
 
-    const waktuKirim = formatJam(new Date().toISOString());
-    const pesanLokal = {
-      id: Date.now(),
-      dari: "saya",
-      isi: isi || `Mengirim lampiran: ${namaFile}`,
-      waktu: waktuKirim,
-      lampiran: namaFile,
-    };
+    // Kontak contoh: pesan hanya ditambahkan di layar
+    if (aktif < 0) {
+      setPesanMap((prev) => ({
+        ...prev,
+        [aktif]: [...(prev[aktif] || []), { id: Date.now(), dari: "saya", isi: isiKirim, waktu: formatJam(new Date().toISOString()), lampiran: namaFile }],
+      }));
+      setTeks("");
+      setLampiran(null);
+      setMengirim(false);
+      return;
+    }
 
     try {
       const body = aktif
-        ? { id_percakapan: aktif, isi: pesanLokal.isi, lampiran: namaFile }
-        : { id_penerima: draft.id_lawan, isi: pesanLokal.isi, lampiran: namaFile };
+        ? { id_percakapan: aktif, isi: isiKirim, lampiran: namaFile }
+        : { id_penerima: draft.id_lawan, isi: isiKirim, lampiran: namaFile };
       const r = await http.post("/kirim_pesan.php", body);
       setTeks("");
       setLampiran(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
 
-      const id = Number(r.data?.id_percakapan || aktif || 1);
-      await muatDaftar();
+      const baru = await muatDaftar();
+      const id = Number(
+        r.data?.id_percakapan || aktif || baru?.find((x) => x.id_lawan === draft?.id_lawan)?.id || 0
+      );
+      if (!id) return;
       setDraft(null);
       setAktif(id);
 
       const p = await http.get("/get_pesan.php", { params: { id_percakapan: id } });
       const rows = Array.isArray(p.data) ? p.data : p.data?.data;
-      setPesanMap((prev) => ({
-        ...prev,
-        [id]: Array.isArray(rows) && rows.length > 0 ? rows : [...(prev[id] || []), pesanLokal],
-      }));
-    } catch {
-      const targetId = aktif || 1;
-      setPesanMap((prev) => ({
-        ...prev,
-        [targetId]: [...(prev[targetId] || []), pesanLokal],
-      }));
-      setTeks("");
-      setLampiran(null);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      if (Array.isArray(rows)) setPesanMap((prev) => ({ ...prev, [id]: rows }));
+    } catch (err) {
+      // Gagal: teks tetap di kotak agar bisa dikirim ulang
+      setGalat(pesanError(err, "Pesan gagal dikirim."));
     } finally {
       setMengirim(false);
     }
@@ -316,8 +321,8 @@ function ChatBox() {
 
   const percakapan = daftar.find((x) => Number(x.id) === Number(aktif));
   const lawan = percakapan || draft;
-  const profilUrl = user?.role === "umkm" && lawan ? `/penyedia/${lawan.id_lawan}` : null;
-  const isOnline = lawan?.online !== undefined ? Boolean(lawan.online) : true;
+  const profilUrl = user?.role === "umkm" && lawan && !lawan.contoh ? `/penyedia/${lawan.id_lawan}` : null;
+  const statusOnline = (x) => (x?.online === undefined ? "" : Number(x.online) ? "Online" : "Offline");
 
   return (
     <div
@@ -375,13 +380,11 @@ function ChatBox() {
                 <span style={{ fontSize: 10.5, color: "#6b7280" }}>
                   {draft.judul_jasa || "Percakapan baru"}
                 </span>
-                <span style={{ fontSize: 10, fontWeight: 600, color: "#16a34a" }}>Online</span>
               </div>
             </button>
           )}
           {daftar.map((x) => {
             const dipilih = Number(x.id) === Number(aktif);
-            const onlineItem = x.online !== undefined ? Boolean(x.online) : true;
             return (
               <button
                 key={x.id}
@@ -394,7 +397,7 @@ function ChatBox() {
                   padding: "12px 14px",
                 }}
               >
-                <Avatar src={urlFile(x.foto_lawan)} nama={x.nama_lawan} size={38} />
+                <Avatar src={x.foto_contoh || urlFile(x.foto_lawan)} nama={x.nama_lawan} size={38} />
                 <div className="tx">
                   <b style={{ fontSize: 12.5, color: "#111827" }}>{x.nama_lawan}</b>
                   <span style={{ fontSize: 10.5, color: "#6b7280" }}>
@@ -404,10 +407,10 @@ function ChatBox() {
                     style={{
                       fontSize: 10,
                       fontWeight: 600,
-                      color: onlineItem ? "#16a34a" : "#9ca3af",
+                      color: statusOnline(x) === "Online" ? "#16a34a" : "#9ca3af",
                     }}
                   >
-                    {onlineItem ? "Online" : "Offline"}
+                    {statusOnline(x)}
                   </span>
                 </div>
                 <div style={{ textAlign: "right", display: "grid", gap: 4, justifyItems: "end" }}>
@@ -464,7 +467,7 @@ function ChatBox() {
               >
                 <ArrowLeft size={20} />
               </button>
-              <Avatar src={urlFile(lawan.foto_lawan)} nama={lawan.nama_lawan} size={36} />
+              <Avatar src={lawan.foto_contoh || urlFile(lawan.foto_lawan)} nama={lawan.nama_lawan} size={36} />
               <div className="tx">
                 {profilUrl ? (
                   <Link to={profilUrl}>
@@ -480,10 +483,10 @@ function ChatBox() {
                   style={{
                     fontSize: 10,
                     fontWeight: 600,
-                    color: isOnline ? "#16a34a" : "#9ca3af",
+                    color: statusOnline(lawan) === "Online" ? "#16a34a" : "#9ca3af",
                   }}
                 >
-                  {isOnline ? "Online" : "Offline"}
+                  {statusOnline(lawan)}
                 </span>
               </div>
             </div>
@@ -504,7 +507,7 @@ function ChatBox() {
                 </div>
               )}
               {pesan.map((p) => {
-                const saya = p.dari === "saya" || p.pengirim === "mahasiswa";
+                const saya = p.dari ? p.dari === "saya" : p.pengirim === user?.role || Number(p.id_pengirim) === Number(user?.id);
                 const isiPesan = p.isi ?? p.teks ?? p.pesan ?? "";
                 const waktuPesan = formatJam(p.waktu ?? p.jam ?? "");
                 return (
