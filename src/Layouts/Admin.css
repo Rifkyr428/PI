@@ -162,3 +162,36 @@ a.ad-item:hover{background:rgba(255,255,255,.06);color:#c8d1e6}
 .ad .mk-btn-orange:hover,.ad .mk-btn-outline:hover{filter:brightness(1.05);box-shadow:0 3px 8px rgba(255,141,40,.3)}
 @media (prefers-reduced-motion:reduce){.ad *{transition:none!important}}
 .dash .dash-orders th,.dash .dash-orders td:first-child{white-space:nowrap}
+
+/* ---------- Pesanan admin ---------- */
+.psn-cari{display:flex;align-items:center;min-height:100px;padding:19px 34px;margin-bottom:35px;background:#fff;border:1px solid #d9d9d9;border-radius:15px}
+.psn-cari label{display:flex;align-items:center;gap:14px;width:100%;height:60px;padding:0 20px;background:#f8fafc;border:1px solid #d9d9d9;border-radius:12px;box-shadow:0 3px 4px rgba(0,0,0,.15);cursor:text;transition:border-color .15s,box-shadow .15s}
+.psn-cari label:hover,.psn-cari label:focus-within{border-color:#ff8d28;box-shadow:0 3px 10px rgba(255,141,40,.25)}
+.psn-cari input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 14px 'Poppins',sans-serif}
+.dash .psn-tabel{min-height:300px}
+.psn-btn{height:28px;padding:0 10px;border:1px solid #ff8d28;border-radius:6px;background:#ff8d28;color:#fff;font:600 11px 'Poppins',sans-serif;cursor:pointer;transition:transform .15s,box-shadow .15s,filter .15s}
+.psn-btn:hover{transform:translateY(-2px);box-shadow:0 5px 10px rgba(255,141,40,.4);filter:brightness(1.05)}
+.psn-btn.is-ok{background:#fff;color:#1a8f45;border-color:#1a8f45}
+
+/* ---------- Pop-up konfirmasi pembayaran ---------- */
+.bayar{position:fixed;inset:0;z-index:1100;display:flex;padding:16px;overflow:auto;background:rgba(15,23,42,.5)}
+.bayar__kotak{width:100%;max-width:456px;margin:auto;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:'Poppins',sans-serif}
+.bayar header{padding:14px 28px;background:#ff8d28;color:#fff;font:600 13px/1.35 'Poppins',sans-serif}
+.bayar__isi{padding:20px 28px 24px}
+.bayar dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 14px 18px;font-size:12px}
+.bayar dt{font-weight:400;color:#9ca3af}
+.bayar dd{margin:0;text-align:right;font-weight:500;color:#000}
+.bayar h4{margin:0 0 12px;font:600 14px 'Poppins',sans-serif}
+.bayar__sukses{display:flex;flex-direction:column;align-items:center;gap:18px;padding:6px 0 30px;font-size:13px}
+.bayar__sukses span{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#dcfce7;color:#26bd47}
+.bayar__rincian{border:1px solid #bbb;border-radius:14px;padding-bottom:6px}
+.bayar__rincian p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:5px 16px;font-size:12px;color:#9ca3af}
+.bayar__rincian .bayar__judul{padding:8px 12px;margin-bottom:6px;border-bottom:1px solid #bbb}
+.bayar__rincian .bayar__total{margin:8px 16px 0;padding:10px 0 6px;border-top:1px solid #999;color:#000;font-weight:600}
+.bayar__total b{color:#ff8d28}
+.bayar__ket{display:block;margin-top:10px;font-size:10px;color:#9ca3af}
+.bayar__aksi{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.bayar__aksi button{width:112px;height:34px;border:1px solid #ff8d28;border-radius:6px;background:#ff8d28;color:#fff;font:500 13px 'Poppins',sans-serif;cursor:pointer;transition:filter .15s,transform .15s}
+.bayar__aksi button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.bayar__aksi .garis{background:#fff;color:#ff8d28}
+.bayar__aksi .penuh{width:100%}

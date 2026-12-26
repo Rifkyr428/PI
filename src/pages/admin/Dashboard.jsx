@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { Briefcase, DollarSign, ShoppingCart, Users } from "lucide-react";
+import { Briefcase, DollarSign, Search, ShoppingCart, Users } from "lucide-react";
+import PembayaranModal from "./PembayaranModal.jsx";
 import {
   formatRupiah,
   IKLAN_SPONSOR_AWAL,
@@ -12,7 +13,7 @@ import {
 } from "../../utils/laporanAcuan.js";
 
 const PESANAN_ADMIN = [
-  { id: "ORD-001", klien: "Warung Seblak Nisa", jasa: "Desain Logo Untuk Brand Anda", mahasiswa: "Muhammad Rifky Ramadhan", status: "Sedang Dikerjakan", harga: 100000, layanan: 5000, metode: "QRIS" },
+  { id: "ORD-001", klien: "Warung Seblak Nisa", jasa: "Desain Logo Untuk Brand Anda", mahasiswa: "Muhammad Rifky Ramadhan", status: "Sedang Dikerjakan", harga: 100000, layanan: 5000, metode: "QRIS", rekening: "183901005473535" },
   { id: "ORD-002", klien: "Warnet Brando", jasa: "Desain Logo & Banner Promo", mahasiswa: "Anisa Dwi Safitri", status: "Selesai", harga: 100000, layanan: 5000, metode: "Transfer BRI" },
   { id: "ORD-003", klien: "Kopi Senja Bandung", jasa: "Social Media Management", mahasiswa: "Raisa Putri", status: "Menunggu", harga: 200000, layanan: 5000, metode: "GoPay" },
 ];
@@ -78,6 +79,8 @@ export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState(() => tentukanTabDariPath(location.pathname));
   const [bulanAktif, setBulanAktif] = useState("Nov");
   const [pesanan, setPesanan] = useState(PESANAN_ADMIN);
+  const [cari, setCari] = useState("");
+  const [bayar, setBayar] = useState(null); // id pesanan yang dibuka di pop-up
   const [mahasiswa, setMahasiswa] = useState(MAHASISWA_LIST);
   const [users, setUsers] = useState(USER_UMKM_LIST);
   const [mitraList, setMitraList] = useState(IKLAN_SPONSOR_AWAL);
@@ -111,6 +114,10 @@ export default function AdminDashboard() {
   const persenNaik = lalu ? `${naik >= 0 ? "+" : ""}${naik.toFixed(1)}%` : "";
   // Dihitung dari daftar pesanan
   const populer = Object.entries(pesanan.reduce((h, p) => ({ ...h, [p.jasa]: (h[p.jasa] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+  const pesananTampil = pesanan.filter((p) =>
+    [p.id, p.klien, p.jasa, p.mahasiswa, p.status].join(" ").toLowerCase().includes(cari.trim().toLowerCase())
+  );
 
   const mitraTersaring = useMemo(() => {
     if (filterMitra === "Semua") return mitraList;
@@ -151,7 +158,7 @@ export default function AdminDashboard() {
       <div className="ad-head">
         <div>
           <h1 className="ad-title">{navItems.find((n) => n.key === activeTab)?.label}</h1>
-          <p className="ad-sub">{activeTab === "dashboard" ? "Ringkasan aktivitas dan performa platform" : "Panel administrasi Mahakarya"}</p>
+          <p className="ad-sub">{activeTab === "dashboard" ? "Ringkasan aktivitas dan performa platform" : activeTab === "pesanan" ? "Kelola dan pantau semua pesanan dari klien UMKM" : "Panel administrasi Mahakarya"}</p>
         </div>
         {activeTab === "iklan-sponsor" && (
           <label className="dash-bulan">
@@ -209,50 +216,45 @@ export default function AdminDashboard() {
       )}
 
       {activeTab === "pesanan" && (
-        <div className="ad-card p-4">
-          <h5 className="mb-3 fw-bold">Monitoring Pesanan Platform</h5>
-          <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0">
-              <thead className="table-light">
-                <tr>
-                  <th>ID</th>
-                  <th>UMKM Klien</th>
-                  <th>Jasa Kreatif</th>
-                  <th>Mahasiswa</th>
-                  <th>Harga Jasa</th>
-                  <th>Komisi (10%)</th>
-                  <th>Status</th>
-                  <th>Aksi</th>
-                </tr>
+        <>
+          <div className="psn-cari">
+            <label>
+              <Search size={20} />
+              <input type="search" aria-label="Cari pesanan" value={cari} onChange={(e) => setCari(e.target.value)} />
+            </label>
+          </div>
+
+          <div className="dash-orders psn-tabel">
+            <table>
+              <thead>
+                <tr><th>ID Pesanan</th><th>Klien</th><th>Jasa</th><th>Mahasiswa</th><th>Status</th><th>Nilai</th><th>Aksi</th></tr>
               </thead>
               <tbody>
-                {pesanan.map((p) => {
-                  const komisi = Math.round((p.harga * TARIF_MONETISASI.komisiPersen) / 100);
-                  return (
-                    <tr key={p.id}>
-                      <td><strong>{p.id}</strong></td>
-                      <td>{p.klien}</td>
-                      <td>{p.jasa}</td>
-                      <td>{p.mahasiswa}</td>
-                      <td>{formatRupiah(p.harga)}</td>
-                      <td className="text-success fw-semibold">{formatRupiah(komisi)}</td>
-                      <td><span className="mk-badge-orange">{p.status}</span></td>
-                      <td>
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-success"
-                          onClick={() => setPesanan((prev) => prev.map((x) => (x.id === p.id ? { ...x, status: "Selesai" } : x)))}
-                        >
-                          Selesaikan
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
+                {pesananTampil.map((p) => (
+                  <tr key={p.id}>
+                    <td>{p.id}</td><td>{p.klien}</td><td>{p.jasa}</td><td>{p.mahasiswa}</td>
+                    <td><span className={`pill ${PIL[p.status] || "pill--rev"}`}>{p.status}</span></td>
+                    <td>{formatRupiah(p.harga + p.layanan)}</td>
+                    <td>
+                      <button type="button" className={`psn-btn ${p.dikonfirmasi ? "is-ok" : ""}`} onClick={() => setBayar(p.id)}>
+                        {p.dikonfirmasi ? "Dikonfirmasi" : "Konfirmasi"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {pesananTampil.length === 0 && <tr><td colSpan={7}>Pesanan tidak ditemukan.</td></tr>}
               </tbody>
             </table>
           </div>
-        </div>
+
+          {bayar && (
+            <PembayaranModal
+              pesanan={pesanan.find((p) => p.id === bayar)}
+              onKonfirmasi={(id) => setPesanan((l) => l.map((x) => (x.id === id ? { ...x, dikonfirmasi: true } : x)))}
+              onTutup={() => setBayar(null)}
+            />
+          )}
+        </>
       )}
 
       {(activeTab === "jasa-kreatif" || activeTab === "produk") && (

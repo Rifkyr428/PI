@@ -97,6 +97,9 @@ function App() {
           }
         >
           <Route index element={<AdminDashboard />} />
+          {["dashboard", "pesanan", "mahasiswa", "user", "iklan-sponsor", "keuangan"].map((p) => (
+            <Route key={p} path={p} element={<AdminDashboard />} />
+          ))}
           <Route path="kategori" element={<AdminKategori />} />
           <Route path="produk" element={<AdminProduk />} />
         </Route>

@@ -11,17 +11,17 @@ import "./Admin.css";
 const MENU = [
   { grup: "UTAMA", items: [
     { label: "Dashboard", icon: LayoutDashboard, to: "/admin", end: true },
-    { label: "Pesanan", icon: ShoppingCart },
+    { label: "Pesanan", to: "/admin/pesanan", icon: ShoppingCart },
   ]},
   { grup: "PLATFORM", items: [
     { label: "Jasa Kreatif", icon: Briefcase, to: "/admin/kategori" },
     { label: "Produk", icon: Package, to: "/admin/produk" },
-    { label: "Mahasiswa", icon: Users },
-    { label: "User", icon: UserRound },
+    { label: "Mahasiswa", to: "/admin/mahasiswa", icon: Users },
+    { label: "User", to: "/admin/user", icon: UserRound },
   ]},
   { grup: "MONETISASI", items: [
-    { label: "Iklan & Sponsor", icon: Megaphone },
-    { label: "Keuangan", icon: Wallet },
+    { label: "Iklan & Sponsor", to: "/admin/iklan-sponsor", icon: Megaphone },
+    { label: "Keuangan", to: "/admin/keuangan", icon: Wallet },
   ]},
 ];
 
