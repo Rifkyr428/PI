@@ -100,3 +100,65 @@ a.ad-item:hover{background:rgba(255,255,255,.06);color:#c8d1e6}
 .ad-ico--edit svg{color:#ff8d28}
 .ad-ico--del svg{color:#e60012}
 .ad-add svg{width:16px;height:16px}
+
+.dash-stat__icon{display:grid;place-items:center;color:#fff}
+.dash-stat--ringkas{min-height:0}
+.dash-stat--ringkas p{margin:8px 0 0;font:400 11px 'Poppins',sans-serif;color:#6b7280}
+.dash-kolom{display:grid;gap:22px;margin-bottom:22px}
+.dash-kolom .dash-panel--wide{max-width:860px;padding-bottom:30px}
+.dash-kolom .dash-panel--sm{max-width:560px;padding-bottom:34px}
+.dash-judul{font:600 18px 'Poppins',sans-serif;margin:30px 0 14px}
+.dash-bulan{display:flex;align-items:center;gap:10px;font:500 12px 'Poppins',sans-serif;color:#6b7280}
+.dash-bulan select{height:34px;padding:0 10px;border:1px solid #d9d9d9;border-radius:8px;background:#fff;font:inherit;color:#111}
+.ad .mk-btn-orange,.ad .mk-btn-outline{min-height:32px;padding:0 14px;border:1px solid #ff8d28;border-radius:8px;background:#ff8d28;color:#fff;font:600 12px 'Poppins',sans-serif;cursor:pointer}
+.ad .mk-btn-outline{background:#fff;color:#ff8d28}
+.ad .mk-badge-orange{display:inline-block;padding:3px 10px;border-radius:20px;background:#fff0e0;color:#b25c0a;font:600 11px 'Poppins',sans-serif}
+.dash .ad-card .table{font-size:12.5px}
+
+/* ---------- Ukuran sesuai Figma "Dashboard Admin" (1440px) ---------- */
+.dash .ad-head{margin-bottom:21px}
+.dash .dash-stats{grid-template-columns:repeat(4,minmax(0,250px));gap:31px;margin-bottom:26px}
+.dash .dash-stat{min-height:160px;padding:19px 18px}
+.dash .dash-stat__top{margin-bottom:17px}
+.dash .dash-stat strong{display:block}
+.dash .dash-kolom{gap:25px;margin-bottom:0}
+.dash .dash-kolom .dash-panel--wide{width:100%;max-width:815px;min-height:250px}
+.dash .dash-kolom .dash-panel--sm{width:100%;max-width:531px;min-height:300px}
+.dash .dash-panel--sm .chart{max-width:375px}
+.dash .dash-panel--sm .chart__plot{height:200px}
+.dash .dash-panel--sm .chart__y{height:200px}
+.dash .dash-panel--sm .chart__bar{width:min(40px,60%)}
+.dash .dash-panel--sm .chart__x{white-space:normal;width:84px;text-align:right;line-height:1.25;right:40%}
+.dash .dash-orders th:nth-child(1){width:10%}
+.dash .dash-orders th:nth-child(2){width:18%}
+.dash .dash-orders th:nth-child(3){width:22%}
+.dash .dash-orders th:nth-child(4){width:14%}
+.dash .dash-orders th:nth-child(5){width:12%}
+.dash .dash-orders th:nth-child(6){width:12%}
+.dash .dash-orders td:first-child{padding-left:23px}
+.dash .dash-orders th:first-child{padding-left:23px}
+.dash .dash-orders td{height:47px;padding-top:10px;padding-bottom:10px}
+@media (max-width:1100px){.dash .dash-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media (max-width:480px){.dash .dash-stats{grid-template-columns:1fr}}
+
+/* ---------- Efek hover ---------- */
+.dash-stat,.dash-panel,.dash-orders{transition:transform .2s,box-shadow .2s}
+.dash-stat:hover{transform:translateY(-5px);box-shadow:0 12px 24px rgba(255,141,40,.25)}
+.dash-stat__icon{transition:transform .2s}
+.dash-stat:hover .dash-stat__icon{transform:scale(1.15)}
+.dash-panel:hover,.dash-orders:hover{box-shadow:0 10px 24px rgba(0,0,0,.16)}
+.chart__col{outline:none;cursor:pointer}
+.chart__bar{position:relative;transition:height .4s,filter .15s,opacity .15s}
+.chart__plot:hover .chart__bar{opacity:.5}
+.chart__col:hover .chart__bar,.chart__col:focus-visible .chart__bar{opacity:1;filter:brightness(.92)}
+.chart__bar::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);padding:4px 8px;border-radius:6px;background:#151f33;color:#fff;font:600 11px 'Poppins',sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+.chart__col:hover .chart__bar::after,.chart__col:focus-visible .chart__bar::after{opacity:1}
+.dash-orders tbody tr{transition:background .15s}
+.dash-orders tbody tr:hover{background:#fff6ee}
+.dash-orders tbody tr:hover td:first-child{color:#ff8d28}
+.ad .ad-exit .ad-item:hover{background:rgba(255,255,255,.06);color:#c8d1e6}
+.ad a.ad-item:hover{transform:translateX(3px)}
+.ad a.ad-item.is-active:hover{background:#ff8d28;color:#fff}
+.ad .mk-btn-orange:hover,.ad .mk-btn-outline:hover{filter:brightness(1.05);box-shadow:0 3px 8px rgba(255,141,40,.3)}
+@media (prefers-reduced-motion:reduce){.ad *{transition:none!important}}
+.dash .dash-orders th,.dash .dash-orders td:first-child{white-space:nowrap}

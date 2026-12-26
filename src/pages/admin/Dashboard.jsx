@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { Briefcase, DollarSign, ShoppingCart, Users } from "lucide-react";
 import {
   formatRupiah,
   IKLAN_SPONSOR_AWAL,
@@ -34,6 +35,31 @@ const JASA_KREATIF_LIST = [
   { id: "JK-03", judul: "Sistem manajemen Stok", kategori: "Programming", penyedia: "Fasha", harga: 450000, prioritas: false, status: "Aktif" },
 ];
 
+const PIL = { "Sedang Dikerjakan": "pill--prog", Selesai: "pill--done", Menunggu: "pill--pend" };
+
+function Grafik({ judul, data, label, langkah, kecil }) {
+  const tertinggi = Math.max(0, ...data.map((d) => d[1]));
+  const maks = Math.max(1, Math.ceil((kecil ? tertinggi + 1 : tertinggi) / langkah)) * langkah; // grafik kecil diberi ruang di atas
+  const sumbu = Array.from({ length: maks / langkah + 1 }, (_, i) => i * langkah);
+  return (
+    <div className={`dash-panel ${kecil ? "dash-panel--sm" : "dash-panel--wide"}`}>
+      <h3>{judul}</h3>
+      <div className="chart">
+        <div className="chart__y">{sumbu.map((v) => <span key={v}>{label(v)}</span>)}</div>
+        <div className="chart__plot">
+          {sumbu.slice(1).map((v) => <span key={v} className="chart__grid" style={{ bottom: `${(v / maks) * 100}%` }} />)}
+          {data.map(([nama, nilai]) => (
+            <div className="chart__col" key={nama} tabIndex={0} aria-label={`${nama}: ${kecil ? `${nilai} pesanan` : formatRupiah(nilai)}`}>
+              <div className="chart__bar" style={{ height: `${(nilai / maks) * 100}%` }} data-tip={kecil ? `${nilai} pesanan` : formatRupiah(nilai)} />
+              <span className="chart__x">{nama}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function tentukanTabDariPath(pathname) {
   const p = pathname.toLowerCase();
   if (p.includes("pesanan")) return "pesanan";
@@ -48,7 +74,6 @@ function tentukanTabDariPath(pathname) {
 
 export default function AdminDashboard() {
   const location = useLocation();
-  const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState(() => tentukanTabDariPath(location.pathname));
   const [bulanAktif, setBulanAktif] = useState("Nov");
@@ -70,32 +95,22 @@ export default function AdminDashboard() {
     setActiveTab(tentukanTabDariPath(location.pathname));
   }, [location.pathname]);
 
-  const pilihTab = (tabKey) => {
-    setActiveTab(tabKey);
-    const routeMap = {
-      dashboard: "/admin/dashboard",
-      pesanan: "/admin/pesanan",
-      "jasa-kreatif": "/admin/jasa-kreatif",
-      produk: "/admin/produk",
-      mahasiswa: "/admin/mahasiswa",
-      user: "/admin/user",
-      "iklan-sponsor": "/admin/iklan-sponsor",
-      keuangan: "/admin/keuangan",
-    };
-    const targetRoute = routeMap[tabKey];
-    if (targetRoute && location.pathname !== targetRoute && location.pathname.startsWith("/admin")) {
-      navigate(targetRoute, { replace: false });
-    }
-  };
-
   const dataBulan = useMemo(
     () => PROYEKSI_BULANAN.find((item) => item.bulan === bulanAktif) || PROYEKSI_BULANAN[10],
     [bulanAktif]
   );
 
   const pengeluaranBulan = RINGKASAN_RAB.operasionalBulanan;
-  const labaBersihBulan = dataBulan.totalPendapatan - pengeluaranBulan;
-  const marginPersen = ((labaBersihBulan / dataBulan.totalPendapatan) * 100).toFixed(2);
+
+  // 6 bulan sampai bulan terpilih (paling awal Jan–Jun)
+  const indeks = PROYEKSI_BULANAN.indexOf(dataBulan);
+  const akhir = Math.max(indeks, 5);
+  const tren = PROYEKSI_BULANAN.slice(akhir - 5, akhir + 1).map((b) => [b.bulan, b.totalPendapatan]);
+  const lalu = PROYEKSI_BULANAN[indeks - 1];
+  const naik = lalu ? ((dataBulan.totalPendapatan - lalu.totalPendapatan) / lalu.totalPendapatan) * 100 : 0;
+  const persenNaik = lalu ? `${naik >= 0 ? "+" : ""}${naik.toFixed(1)}%` : "";
+  // Dihitung dari daftar pesanan
+  const populer = Object.entries(pesanan.reduce((h, p) => ({ ...h, [p.jasa]: (h[p.jasa] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
   const mitraTersaring = useMemo(() => {
     if (filterMitra === "Semua") return mitraList;
@@ -132,127 +147,69 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <div className="mk-page">
-      <div className="mk-header">
+    <div className="dash">
+      <div className="ad-head">
         <div>
-          <h1 className="mk-title">Dashboard Admin Mahakarya</h1>
-          <p className="mk-subtitle">
-            Kontrol penuh platform, pengguna, iklan & sponsor, serta keuangan & RAB • BEP: <strong>{RINGKASAN_RAB.paybackPeriodLabel}</strong>
-          </p>
+          <h1 className="ad-title">{navItems.find((n) => n.key === activeTab)?.label}</h1>
+          <p className="ad-sub">{activeTab === "dashboard" ? "Ringkasan aktivitas dan performa platform" : "Panel administrasi Mahakarya"}</p>
         </div>
-
-        <div className="d-flex align-items-center gap-2">
-          <span className="small text-muted fw-semibold">Bulan Proyeksi:</span>
-          <select
-            className="form-select form-select-sm"
-            style={{ width: "155px", borderRadius: "10px" }}
-            value={bulanAktif}
-            onChange={(e) => setBulanAktif(e.target.value)}
-          >
-            {PROYEKSI_BULANAN.map((b) => (
-              <option key={b.bulan} value={b.bulan}>
-                {b.bulan} 2026 ({b.transaksi} trx)
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* Tab navigasi internal agar selalu dapat dibuka baik lewat URL maupun klik tab */}
-      <div className="d-flex flex-wrap gap-2 mb-4">
-        {navItems.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            className={activeTab === item.key ? "mk-btn-orange" : "mk-btn-outline"}
-            onClick={() => pilihTab(item.key)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Kartu KPI Utama (Selaras dengan Keuangan & RAB) */}
-      <div className="row g-3 mb-4">
-        <div className="col-md-3">
-          <div className="mk-card p-3 h-100">
-            <div className="small text-muted">Total Pendapatan ({dataBulan.bulan})</div>
-            <div className="fs-4 fw-bold text-success mt-1">{formatRupiah(dataBulan.totalPendapatan)}</div>
-            <div className="small text-muted mt-1">
-              Komisi {TARIF_MONETISASI.komisiPersen}%: {formatRupiah(dataBulan.komisi)} • Layanan: {formatRupiah(dataBulan.biayaLayanan)}
-            </div>
-          </div>
-        </div>
-        <div className="col-md-3">
-          <div className="mk-card p-3 h-100">
-            <div className="small text-muted">Pengeluaran Operasional / Bulan</div>
-            <div className="fs-4 fw-bold text-danger mt-1">{formatRupiah(pengeluaranBulan)}</div>
-            <div className="small text-muted mt-1">Modal Awal RAB: {formatRupiah(RINGKASAN_RAB.modalAwal)}</div>
-          </div>
-        </div>
-        <div className="col-md-3">
-          <div className="mk-card p-3 h-100">
-            <div className="small text-muted">Laba Bersih ({dataBulan.bulan})</div>
-            <div className="fs-4 fw-bold" style={{ color: "#ea580c" }}>{formatRupiah(labaBersihBulan)}</div>
-            <div className="small text-muted mt-1">Margin: {marginPersen}% • Akumulasi: {formatRupiah(dataBulan.akumulasiLaba)}</div>
-          </div>
-        </div>
-        <div className="col-md-3">
-          <div className="mk-card p-3 h-100">
-            <div className="small text-muted">Iklan Homepage + Sponsor</div>
-            <div className="fs-4 fw-bold text-primary mt-1">{formatRupiah(dataBulan.iklan + dataBulan.sponsor)}</div>
-            <div className="small text-muted mt-1">
-              Iklan: {formatRupiah(dataBulan.iklan)} • Sponsor: {formatRupiah(dataBulan.sponsor)}
-            </div>
-          </div>
-        </div>
+        {activeTab === "iklan-sponsor" && (
+          <label className="dash-bulan">
+            Bulan Proyeksi
+            <select value={bulanAktif} onChange={(e) => setBulanAktif(e.target.value)}>
+              {PROYEKSI_BULANAN.map((b) => <option key={b.bulan} value={b.bulan}>{b.bulan} 2026 ({b.transaksi} trx)</option>)}
+            </select>
+          </label>
+        )}
       </div>
 
       {activeTab === "dashboard" && (
-        <div className="mk-card p-4">
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <h5 className="mb-0 fw-bold">Proyeksi Pendapatan, Operasional & Laba Bersih (Jan–Des)</h5>
-            <span className="mk-badge-orange">Total Laba 12 Bln: {formatRupiah(RINGKASAN_RAB.totalLabaBersih12Bulan)}</span>
+        <>
+          <div className="dash-stats">
+            {[
+              [DollarSign, "Total Pendapatan", formatRupiah(dataBulan.totalPendapatan), persenNaik],
+              [ShoppingCart, "Pesanan Aktif", pesanan.filter((p) => p.status !== "Selesai").length, `${pesanan.filter((p) => p.status === "Menunggu").length} menunggu`],
+              [Users, "Total Mahasiswa", mahasiswa.length, `${mahasiswa.filter((m) => m.terverifikasi).length} terverifikasi`],
+              [Briefcase, "Jasa Tersedia", JASA_KREATIF_LIST.length, `${new Set(JASA_KREATIF_LIST.map((j) => j.kategori)).size} kategori`],
+            ].map(([Ikon, label, nilai, ket]) => (
+              <div className="dash-stat" key={label}>
+                <div className="dash-stat__top">
+                  <span className="dash-stat__icon"><Ikon size={15} /></span>
+                  <span className="dash-stat__note">{ket}</span>
+                </div>
+                <small>{label}</small>
+                <strong>{nilai}</strong>
+              </div>
+            ))}
           </div>
-          <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0">
-              <thead className="table-light">
-                <tr>
-                  <th>Bulan</th>
-                  <th>Transaksi</th>
-                  <th>Komisi (10%)</th>
-                  <th>Layanan (Rp5rb)</th>
-                  <th>Prioritas</th>
-                  <th>Iklan</th>
-                  <th>Sponsor</th>
-                  <th>Pendapatan</th>
-                  <th>Operasional</th>
-                  <th>Laba Bersih</th>
-                </tr>
+
+          <div className="dash-kolom">
+            <Grafik judul="Tren Keuangan Bulanan" data={tren} label={(v) => `${v / 1000000}jt`} langkah={6000000} />
+            <Grafik judul="Jasa Populer" data={populer} label={(v) => v} langkah={1} kecil />
+          </div>
+
+          <div className="dash-orders">
+            <table>
+              <thead>
+                <tr><th>ID Pesanan</th><th>Klien</th><th>Jasa</th><th>Mahasiswa</th><th>Status</th><th>Nilai</th><th>Transfer</th></tr>
               </thead>
               <tbody>
-                {PROYEKSI_BULANAN.map((r) => (
-                  <tr key={r.bulan} className={r.bulan === bulanAktif ? "table-warning" : ""}>
-                    <td><strong>{r.bulan}</strong></td>
-                    <td>{r.transaksi}</td>
-                    <td>{formatRupiah(r.komisi)}</td>
-                    <td>{formatRupiah(r.biayaLayanan)}</td>
-                    <td>{formatRupiah(r.prioritas)}</td>
-                    <td>{formatRupiah(r.iklan)}</td>
-                    <td>{formatRupiah(r.sponsor)}</td>
-                    <td><strong>{formatRupiah(r.totalPendapatan)}</strong></td>
-                    <td>{formatRupiah(r.biayaOperasional)}</td>
-                    <td className="text-success fw-bold">{formatRupiah(r.labaBersih)}</td>
+                {pesanan.map((p) => (
+                  <tr key={p.id}>
+                    <td>{p.id}</td><td>{p.klien}</td><td>{p.jasa}</td><td>{p.mahasiswa}</td>
+                    <td><span className={`pill ${PIL[p.status] || "pill--rev"}`}>{p.status}</span></td>
+                    <td>{formatRupiah(p.harga + p.layanan)}</td>
+                    <td style={{ color: p.metode === "GoPay" ? "#1a8f45" : p.metode.includes("BRI") ? "#3b3bb5" : "#000" }}>{p.metode}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
+        </>
       )}
 
       {activeTab === "pesanan" && (
-        <div className="mk-card p-4">
+        <div className="ad-card p-4">
           <h5 className="mb-3 fw-bold">Monitoring Pesanan Platform</h5>
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">
@@ -299,7 +256,7 @@ export default function AdminDashboard() {
       )}
 
       {(activeTab === "jasa-kreatif" || activeTab === "produk") && (
-        <div className="mk-card p-4">
+        <div className="ad-card p-4">
           <h5 className="mb-3 fw-bold">{activeTab === "jasa-kreatif" ? "Kelola Jasa Kreatif" : "Kelola Produk & Layanan Prioritas"}</h5>
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">
@@ -333,7 +290,7 @@ export default function AdminDashboard() {
       )}
 
       {activeTab === "mahasiswa" && (
-        <div className="mk-card p-4">
+        <div className="ad-card p-4">
           <h5 className="mb-3 fw-bold">Kelola Mahasiswa (Penyedia Jasa Kreatif)</h5>
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">
@@ -385,7 +342,7 @@ export default function AdminDashboard() {
       )}
 
       {activeTab === "user" && (
-        <div className="mk-card p-4">
+        <div className="ad-card p-4">
           <h5 className="mb-3 fw-bold">Kelola User (Akun UMKM)</h5>
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">
@@ -427,7 +384,7 @@ export default function AdminDashboard() {
       )}
 
       {activeTab === "iklan-sponsor" && (
-        <div className="mk-card p-4">
+        <div className="ad-card p-4">
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
               <h5 className="mb-1 fw-bold">Kelola Iklan & Sponsor</h5>
@@ -539,7 +496,7 @@ export default function AdminDashboard() {
       {activeTab === "keuangan" && (
         <div className="row g-4">
           <div className="col-lg-6">
-            <div className="mk-card p-4 h-100">
+            <div className="ad-card p-4 h-100">
               <h5 className="mb-3 fw-bold">RAB Modal Awal ({formatRupiah(RINGKASAN_RAB.modalAwal)})</h5>
               <div className="table-responsive">
                 <table className="table table-sm table-striped align-middle mb-0">
@@ -565,7 +522,7 @@ export default function AdminDashboard() {
           </div>
 
           <div className="col-lg-6">
-            <div className="mk-card p-4 h-100">
+            <div className="ad-card p-4 h-100">
               <h5 className="mb-3 fw-bold">Biaya Operasional Bulanan ({formatRupiah(pengeluaranBulan)})</h5>
               <div className="table-responsive">
                 <table className="table table-sm table-striped align-middle mb-0">
