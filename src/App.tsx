@@ -37,10 +37,12 @@ import MhPortofolio from './pages/mahasiswa/Portofolio.jsx'
 // ===== Halaman Admin (terpisah: login & sesi sendiri) =====
 import AdminLogin from './pages/admin/Login.jsx'
 import AdminDashboard from './pages/admin/Dashboard.jsx'
+import AdminUser from './pages/admin/User.jsx'
+import AdminIklan from './pages/admin/IklanSponsor.jsx'
+import AdminKeuangan from './pages/admin/Keuangan.jsx'
+import AdminMahasiswa from './pages/admin/Mahasiswa.jsx'
 import AdminKategori from './pages/admin/Kategori.jsx'
 import AdminProduk from './pages/admin/Produk.jsx'
-import AdminMahasiswa from './pages/admin/Mahasiswa.jsx'
-import AdminUser from './pages/admin/User.jsx'
 
 function App() {
   return (
@@ -99,10 +101,15 @@ function App() {
           }
         >
           <Route index element={<AdminDashboard />} />
+          {["dashboard", "pesanan"].map((p) => (
+            <Route key={p} path={p} element={<AdminDashboard />} />
+          ))}
+          <Route path="iklan-sponsor" element={<AdminIklan />} />
+          <Route path="keuangan" element={<AdminKeuangan />} />
+          <Route path="user" element={<AdminUser />} />
+          <Route path="mahasiswa" element={<AdminMahasiswa />} />
           <Route path="kategori" element={<AdminKategori />} />
           <Route path="produk" element={<AdminProduk />} />
-          <Route path="mahasiswa" element={<AdminMahasiswa />} />
-          <Route path="user" element={<AdminUser />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
