@@ -39,6 +39,8 @@ import AdminLogin from './pages/admin/Login.jsx'
 import AdminDashboard from './pages/admin/Dashboard.jsx'
 import AdminKategori from './pages/admin/Kategori.jsx'
 import AdminProduk from './pages/admin/Produk.jsx'
+import AdminMahasiswa from './pages/admin/Mahasiswa.jsx'
+import AdminUser from './pages/admin/User.jsx'
 
 function App() {
   return (
@@ -97,11 +99,10 @@ function App() {
           }
         >
           <Route index element={<AdminDashboard />} />
-          {["dashboard", "pesanan", "mahasiswa", "user", "iklan-sponsor", "keuangan"].map((p) => (
-            <Route key={p} path={p} element={<AdminDashboard />} />
-          ))}
           <Route path="kategori" element={<AdminKategori />} />
           <Route path="produk" element={<AdminProduk />} />
+          <Route path="mahasiswa" element={<AdminMahasiswa />} />
+          <Route path="user" element={<AdminUser />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

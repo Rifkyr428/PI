@@ -1,0 +1,39 @@
+.usr *{box-sizing:border-box}
+.usr-cari{display:flex;align-items:center;min-height:100px;padding:19px 34px;margin:21px 0 27px;background:#fff;border:1px solid #d9d9d9;border-radius:15px}
+.usr-cari label{display:flex;align-items:center;gap:14px;width:100%;height:60px;padding:0 20px;background:#f8fafc;border:1px solid #d9d9d9;border-radius:12px;box-shadow:0 3px 4px rgba(0,0,0,.15)}
+.usr-cari label:focus-within{border-color:#ff8d28}
+.usr-cari input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 14px 'Poppins',sans-serif}
+.usr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:45px 40px}
+.usr-kartu{position:relative;width:100%;max-width:440px;justify-self:center;background:#fff;border:1px solid #e5e7eb;border-radius:15px;box-shadow:0 4px 8px rgba(0,0,0,.14);font-family:'Poppins',sans-serif;transition:transform .2s,box-shadow .2s}
+.usr-kartu:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(255,141,40,.22)}
+.usr-titik{position:absolute;top:14px;left:11px;color:#ff8d28}
+.usr-kepala{display:flex;align-items:center;gap:8px;padding:16px 30px 0}
+.usr-kepala img{width:58px;height:58px;border-radius:50%;border:1.5px solid #ff8d28;object-fit:cover}
+.usr-kepala h3{margin:0;font:600 16px 'Poppins',sans-serif}
+.usr-badan{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;padding:24px 28px 26px}
+.usr-kotak{min-width:0;height:100%;padding:8px 10px;background:#fff;border-radius:10px;box-shadow:0 1px 7px rgba(0,0,0,.18)}
+.usr-kotak img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px}
+.usr-bukti{display:flex;align-items:center;gap:5px;margin:0 0 4px;font-size:9px;font-weight:600}
+.usr-bukti svg{color:#ff8d28}
+.usr-data{list-style:none;margin:0;padding:0}
+.usr-data li{display:flex;align-items:center;gap:8px;padding:2px 0}
+.usr-data i{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:6px;background:#fff0e0;color:#ff8d28}
+.usr-data span{display:block;flex:1;min-width:0;border-bottom:1px solid #eee;line-height:1.3}
+.usr-data small{display:block;font-size:8px;color:#9ca3af}
+.usr-data b{display:block;font-size:9px;font-weight:500;color:#000;overflow-wrap:anywhere}
+.usr-data b.is-umkm{color:#ff8d28}
+.usr-kartu footer{display:flex;justify-content:flex-end;gap:10px;padding:8px 30px 10px;border-top:1px solid #ffe3cc}
+.usr-btn{display:inline-flex;align-items:center;justify-content:center;min-width:78px;height:28px;padding:0 12px;border:1px solid #ff8d28;border-radius:20px;background:#ff8d28;color:#fff;font:600 12px 'Poppins',sans-serif;text-decoration:none;cursor:pointer;transition:filter .15s,transform .15s}
+.usr-btn:hover{filter:brightness(1.06);transform:translateY(-1px);color:#fff}
+.usr-btn--garis,.usr-btn--garis:hover{background:#fff;color:#ff8d28}
+.usr-pop{position:fixed;inset:0;z-index:1100;display:flex;padding:16px;overflow:auto;background:rgba(15,23,42,.5)}
+.usr-pop__kotak{width:100%;max-width:420px;margin:auto;background:#fff;border-radius:10px;overflow:hidden;font-family:'Poppins',sans-serif}
+.usr-pop header{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;background:#ff8d28;color:#fff;font-weight:600;font-size:14px}
+.usr-pop header button{border:0;background:none;color:#fff;cursor:pointer}
+.usr-pop__isi{padding:18px 24px 22px;font-size:13px}
+.usr-pop__bukti{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;margin-bottom:12px}
+.usr-pop .usr-data small{font-size:10px}
+.usr-pop .usr-data b{font-size:13px}
+.usr-pop__ket{display:block;margin-top:10px;font-size:10px;color:#9ca3af}
+.usr-pop__aksi{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.usr-pop__aksi .usr-btn{min-width:110px;height:34px}
