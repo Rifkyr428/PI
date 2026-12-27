@@ -112,10 +112,10 @@ export function ModalKirim({ pesanan, onKirim, onTutup }) {
           onDragOver={(e) => { e.preventDefault(); setSeret(true); }}
           onDragLeave={() => setSeret(false)}
           onDrop={(e) => { e.preventDefault(); setSeret(false); ambil(e.dataTransfer.files?.[0]); }}>
-          <input type="file" disabled={sibuk} onChange={(e) => ambil(e.target.files?.[0])} />
+          <input type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.zip,.rar,.docx,.mp4" disabled={sibuk} onChange={(e) => ambil(e.target.files?.[0])} />
           {file ? <FileText size={28} /> : <Upload size={28} />}
           <b>{file ? file.name : "Klik untuk pilih file"}</b>
-          <small>{file ? `${(file.size / 1048576).toFixed(2)} MB • klik untuk ganti` : "atau seret file ke sini (maks. 20 MB)"}</small>
+          <small>{file ? `${(file.size / 1048576).toFixed(2)} MB • klik untuk ganti` : "atau seret file ke sini: gambar, PDF, DOCX, ZIP, RAR, MP4 (maks. 20 MB)"}</small>
         </label>
         <label className="pm__label" htmlFor="pm-catatan">Tulis catatan/komentar</label>
         <textarea id="pm-catatan" rows={2} value={catatan} disabled={sibuk} onChange={(e) => setCatatan(e.target.value)} />
@@ -181,6 +181,8 @@ export function ModalDetail({ pesanan: p, onTutup }) {
       {daftarFile(file("referensi"), "Tidak ada file referensi.")}
       <p className="pm__label">Hasil pekerjaan</p>
       {daftarFile(file("hasil"), p.fileHasil ? "File hasil sudah dikirim." : "Belum ada hasil yang dikirim.")}
+
+      {(o.catatan_hasil || p.catatanHasil) && (<><p className="pm__label">Catatan pengiriman</p><p className="pm__brief">{o.catatan_hasil || p.catatanHasil}</p></>)}
 
       <p className="pm__label">Rincian pembayaran</p>
       <Data isi={[

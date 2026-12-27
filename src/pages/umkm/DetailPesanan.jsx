@@ -109,8 +109,9 @@ function DetailPesanan() {
 
           <div className="dp__card">
             <h3>Hasil Pekerjaan</h3>
+            {o.catatan_hasil && <p className="dp__teks">Catatan mahasiswa: {o.catatan_hasil}</p>}
             {hasil.length === 0 && !o.file_hasil && <p className="dp__kosong">Belum ada hasil yang dikirim mahasiswa.</p>}
-            {o.file_hasil && (
+            {o.file_hasil && hasil.length === 0 && (
               <div className="dp__file">
                 <FileText size={16} color="#26bd47" /><span>File hasil</span>
                 <a className="dp__btn dp__btn--sm" href={urlFile(o.file_hasil)} target="_blank" rel="noreferrer"><Download size={12} /> Buka</a>

@@ -123,6 +123,7 @@ const petakan = (o) => ({
   deadline: tanggal(o.deadline),
   sisaHari: sisaHari(o.deadline, o.status),
   fileHasil: o.file_hasil || "",
+  catatanHasil: o.catatan_hasil || "",
 });
 
 function temaHeaderStatus(statusStr) {
@@ -286,10 +287,11 @@ export default function MahasiswaPesanan({ onBukaChat = undefined }) {
     else {
       try {
         const formData = new FormData();
-        formData.append("pesanan_id", modalKirim.id);
+        formData.append("id", modalKirim.id);
+        formData.append("status", "review");
         formData.append("catatan", catatan);
-        formData.append("file_hasil", file);
-        await http.post("/kirim_file_pesanan.php", formData);
+        formData.append("file_hasil[]", file);
+        await http.post("/update_status_pesanan.php", formData);
         await muat();
       } catch (err) {
         return pesanError(err, "File gagal dikirim.");
