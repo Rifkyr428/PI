@@ -42,7 +42,6 @@ import AdminIklan from './pages/admin/IklanSponsor.jsx'
 import AdminKeuangan from './pages/admin/Keuangan.jsx'
 import AdminMahasiswa from './pages/admin/Mahasiswa.jsx'
 import AdminKategori from './pages/admin/Kategori.jsx'
-import AdminProduk from './pages/admin/Produk.jsx'
 
 function App() {
   return (
@@ -109,7 +108,6 @@ function App() {
           <Route path="user" element={<AdminUser />} />
           <Route path="mahasiswa" element={<AdminMahasiswa />} />
           <Route path="kategori" element={<AdminKategori />} />
-          <Route path="produk" element={<AdminProduk />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

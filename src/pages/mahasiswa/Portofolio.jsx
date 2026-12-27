@@ -20,13 +20,6 @@ const PORTOFOLIO_LIST = [
     deskripsi: "Logo utama & banner promosi pembukaan cabang Warnet Brando.",
     previewUrl: asset("porto-brando.png"),
   },
-  {
-    id: 3,
-    judul: "Kampanye Konten Kopi Senja",
-    kategori: "Digital Marketing",
-    deskripsi: "Perencanaan konten feed & reels mingguan untuk meningkatkan engagement.",
-    previewUrl: "",
-  },
 ];
 
 // Pop-up "Tambah Karya Baru" (mengikuti Figma)
