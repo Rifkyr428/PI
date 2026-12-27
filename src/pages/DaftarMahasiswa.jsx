@@ -8,7 +8,7 @@ import MetodeTerimaForm, { METODE_KOSONG, periksaMetode } from "../components/Me
 import "./Login.css";
 
 const KOSONG = {
-  nama: "", email: "", telepon: "", whatsapp: "", universitas: "", jurusan_semester: "",
+  nama: "", email: "", telepon: "", kontak_publik: "", universitas: "", jurusan_semester: "",
   password: "", konfirmasi_password: "",
 };
 
@@ -27,6 +27,8 @@ function DaftarMahasiswa() {
     if (!f.nama.trim()) return "Nama lengkap wajib diisi.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return "Format email tidak valid.";
     if (!/^\+?[0-9\s-]{9,20}$/.test(f.telepon.trim())) return "Nomor telepon tidak valid (9–20 digit).";
+    const k = f.kontak_publik.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(k) && !/^\+?[0-9\s-]{9,20}$/.test(k)) return "Isi kontak publik dengan nomor telepon atau email yang valid.";
     if (!f.universitas.trim()) return "Universitas wajib diisi.";
     if (!f.jurusan_semester.trim()) return "Jurusan & semester wajib diisi.";
     if (f.password.length < 8) return "Password minimal 8 karakter.";
@@ -47,6 +49,8 @@ function DaftarMahasiswa() {
     const fd = new FormData();
     Object.entries(f).forEach(([k, v]) => fd.append(k, v.trim ? v.trim() : v));
     fd.append("foto_kartu", kartu);
+    // Nomor telepon sebagai kontak publik disimpan server sebagai WhatsApp
+    if (!f.kontak_publik.includes("@")) fd.append("whatsapp", f.kontak_publik.trim());
     Object.entries(metode).forEach(([k, v]) => fd.append(k, v));
 
     setMemproses(true);
@@ -76,8 +80,8 @@ function DaftarMahasiswa() {
           <div className="lg__grid">
             <input className="lg__field lg__full" placeholder="Nama lengkap" value={f.nama} onChange={ubah("nama")} />
             <input className="lg__field lg__full" placeholder="Email" value={f.email} onChange={ubah("email")} autoComplete="email" />
-            <input className="lg__field" placeholder="Nomor telepon" value={f.telepon} onChange={ubah("telepon")} />
-            <input className="lg__field" placeholder="WhatsApp (opsional)" value={f.whatsapp} onChange={ubah("whatsapp")} />
+            <input className="lg__field lg__full" placeholder="Nomor telepon" value={f.telepon} onChange={ubah("telepon")} />
+            <input className="lg__field lg__full" aria-label="Kontak publik" placeholder="Kontak publik: No. HP atau email untuk dihubungi UMKM" value={f.kontak_publik} onChange={ubah("kontak_publik")} />
             <input className="lg__field lg__full" placeholder="Universitas" value={f.universitas} onChange={ubah("universitas")} />
             <input className="lg__field lg__full" placeholder="Jurusan & semester, mis. Bisnis Digital Semester 4" value={f.jurusan_semester} onChange={ubah("jurusan_semester")} />
             <input type="password" className="lg__field" placeholder="Password (min. 8)" value={f.password} onChange={ubah("password")} autoComplete="new-password" />

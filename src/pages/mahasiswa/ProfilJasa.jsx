@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { ImagePlus, Save, BadgeCheck, Palette, Megaphone, Code, Camera, FileText, Pen } from "lucide-react";
-import { getUser } from "../../utils/auth";
+import { getUser, perbaruiUser } from "../../utils/auth";
 import { Avatar } from "../../components/ui.jsx";
 import { asset } from "../../utils/asset";
-import { rupiah } from "../../utils/api";
+import { http, pesanError, rupiah } from "../../utils/api";
 import FotoProfilEditor from "../../components/FotoProfilEditor.jsx";
 import MetodeTerimaCard from "../../components/MetodeTerimaCard.jsx";
 
@@ -12,10 +12,12 @@ const KATEGORI = [
   ["Desain Grafis", Palette], ["Digital Marketing", Megaphone], ["Programming", Code],
   ["Fotografi & Videografi", Camera], ["Penulisan", FileText], ["Ilustrasi", Pen],
 ];
-const KEY = "mahakarya_profil_jasa";
+const KEY = `mahakarya_profil_jasa_`;
+// Isian form → nama kolom di server
+const KOLOM = [["nama", "nama", "Nama"], ["universitas", "universitas", "Universitas"], ["jurusan", "jurusan_semester", "Jurusan"], ["wa", "whatsapp", "WhatsApp"], ["bio", "bio", "Bio"]];
 
 const awal = () => {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) return s; } catch { /* abaikan */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY + getUser()?.id)); if (s) return s; } catch { /* abaikan */ }
   return {
     nama: "Muhammad Rifky Ramadhan", universitas: "Universitas Logistik dan Bisnis Internasional",
     jurusan: "Bisnis Digital Semester 4", wa: "085710826393",
@@ -39,11 +41,44 @@ function ProfilJasa() {
   const [f, setF] = useState(awal);
   const [kartu, setKartu] = useState("");
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const [server, setServer] = useState(null); // data akun yang sedang login
+  const [menyimpan, setMenyimpan] = useState(false);
+  const isiDari = (u) => Object.fromEntries(KOLOM.map(([k, kol]) => [k, u[kol] || ""]));
+
+  useEffect(() => {
+    Promise.all([http.get("/get_profil.php"), http.get("/get_penyedia.php", { params: { id: user?.id } }).catch(() => null)])
+      .then(([a, b]) => {
+        const u = { ...b?.data?.profil, ...a.data };
+        const j = b?.data?.jasa?.[0];
+        setServer(u);
+        setF((l) => ({ ...l, ...isiDari(u), ...(j && { judul: j.nama_produk, kategori: j.nama_kategori, deskripsi: (j.deskripsi || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " "), harga: Number(j.harga) }) }));
+      })
+      .catch((e) => Swal.fire({ icon: "error", title: "Profil gagal dimuat", text: pesanError(e) }));
+  }, []);
+
   const bersih = Math.round(Number(f.harga || 0) * 0.9);
 
-  const simpan = () => {
-    localStorage.setItem(KEY, JSON.stringify(f));
-    Swal.fire({ icon: "success", title: "Berhasil!", text: "Perubahan disimpan", timer: 1500, showConfirmButton: false });
+  // Simpan ke server, lalu baca ulang untuk memastikan benar-benar tersimpan
+  const simpan = async () => {
+    if (!server) return;
+    setMenyimpan(true);
+    localStorage.setItem(KEY + user?.id, JSON.stringify(f));
+    try {
+      const ubah = KOLOM.filter(([k, kol]) => (f[k] || "").trim() !== (server[kol] || ""));
+      for (const [k, kol] of ubah) await http.post("/edit_profil.php", { [kol]: f[k].trim() }).catch(() => {});
+      const u = (await http.get("/get_profil.php")).data;
+      const publik = (await http.get("/get_penyedia.php", { params: { id: user?.id } })).data.profil;
+      const baru = { ...publik, ...u };
+      perbaruiUser(u);
+      setServer(baru);
+      const gagal = ubah.filter(([k, kol]) => (baru[kol] || "") !== f[k].trim()).map((x) => x[2]);
+      Swal.fire(gagal.length
+        ? { icon: "warning", title: "Sebagian belum tersimpan", text: `Server belum menyimpan: ${gagal.join(", ")}. Pengaturan jasa juga hanya tersimpan di browser ini.` }
+        : { icon: "success", title: "Profil tersimpan", text: "Pengaturan jasa baru tersimpan di browser ini, belum terlihat oleh UMKM." });
+    } catch (e) {
+      Swal.fire({ icon: "error", title: "Gagal menyimpan", text: pesanError(e) });
+    }
+    setMenyimpan(false);
   };
 
   return (
@@ -125,7 +160,7 @@ function ProfilJasa() {
 
       <MetodeTerimaCard />
 
-      <button className="mh-btn" onClick={simpan}><Save size={12} /> Simpan Perubahan</button>
+      <button className="mh-btn" onClick={simpan} disabled={!server || menyimpan}><Save size={12} /> Simpan Perubahan</button>
     </div>
   );
 }

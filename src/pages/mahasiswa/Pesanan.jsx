@@ -261,6 +261,18 @@ export default function MahasiswaPesanan({ onBukaChat = undefined }) {
     return "";
   };
 
+  // Terima atau tolak pesanan yang menunggu; hasilnya terlihat di akun UMKM
+  const jawab = async (item, status) => {
+    if (status === "cancelled" && !window.confirm(`Tolak pesanan ${item.kode} dari ${item.klien}?`)) return;
+    if (item.contoh) return ubahContoh(item.id, { status });
+    try {
+      await http.post("/update_status_pesanan.php", { id: item.id, status });
+      await muat();
+    } catch (err) {
+      alert(pesanError(err, "Status gagal diubah."));
+    }
+  };
+
   const bukaChatKlien = (item) => {
     const state = item.klienId && !item.contoh ? { kepada: item.klienId, nama: item.klien, jasa: item.jasa } : null;
     if (typeof onBukaChat === "function") onBukaChat(state);
@@ -477,6 +489,12 @@ export default function MahasiswaPesanan({ onBukaChat = undefined }) {
                         <span>📤</span>
                         <span>Kirim Hasil</span>
                       </button>
+                      {item.status === "waiting" && (
+                        <>
+                          <button type="button" onClick={() => jawab(item, "in_progress")} style={{ ...actionBtnStyle, background: "#ff8d28", color: "#fff" }}>Terima</button>
+                          <button type="button" onClick={() => jawab(item, "cancelled")} style={{ ...actionBtnStyle, borderColor: "#d6333f", color: "#d6333f" }}>Tolak</button>
+                        </>
+                      )}
                       <button
                         type="button"
                         onClick={() => {

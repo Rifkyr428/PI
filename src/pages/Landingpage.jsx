@@ -9,6 +9,7 @@ import OrderModal from "../components/OrderModal";
 import { asset } from "../utils/asset";
 import { getUser } from "../utils/auth";
 import { http, pesanError, rupiah, urlFile } from "../utils/api";
+import { KARTU_LISA } from "../utils/profilcontoh.js";
 import "./landingpage.css";
 
 // Ikon tab kategori (dicocokkan lewat kata kunci nama kategori)
@@ -92,7 +93,8 @@ function Landingpage() {
   useEffect(() => {
     Promise.all([http.get("/get_produk.php", { params: { status: "aktif" } }), http.get("/get_kategori.php")])
       .then(([p, k]) => {
-        setProduk(beriTampilan(p.data));
+        // Lisa belum punya jasa di database: tambahkan kartu contoh
+        setProduk(beriTampilan(p.data.some((x) => x.penjual === "Lisa") ? p.data : [...p.data, KARTU_LISA]));
         setKategori([...k.data].reverse().map((x) => x.nama_kategori));
       })
       .catch((e) => setGalat(pesanError(e, "Gagal memuat jasa.")))
@@ -122,6 +124,10 @@ function Landingpage() {
 
   // Tombol "Pesan": harus login sebagai UMKM
   const pesan = async (p) => {
+    if (p.contoh) {
+      Swal.fire({ icon: "info", title: "Jasa contoh", text: "Jasa ini belum ada di database, jadi belum bisa dipesan.", confirmButtonColor: "#ff8d28" });
+      return;
+    }
     const user = getUser();
     if (!user) {
       const r = await Swal.fire({

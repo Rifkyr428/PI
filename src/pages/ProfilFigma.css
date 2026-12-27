@@ -1,0 +1,49 @@
+.pf2{min-height:100vh;background:#f8fafc;font-family:'Poppins',sans-serif}
+.pf2 *{box-sizing:border-box}
+.pf2__banner{height:150px;background:linear-gradient(90deg,#ff8d28,#ffdcbc)}
+.pf2__wrap{max-width:1032px;margin:-45px auto 0;padding:0 16px 40px}
+.pf2__back{margin:-60px 0 30px;position:relative;display:inline-flex;gap:5px;align-items:center;padding:5px 12px;border:0;border-radius:20px;background:rgba(255,255,255,.35);color:#fff;font-size:12px;cursor:pointer}
+.pf2__kartu{background:#fff;border-radius:15px;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:28px 32px;margin-bottom:24px}
+.pf2__atas{display:flex;gap:28px}
+.pf2__info{flex:1;min-width:0}
+.pf2 h1{margin:0;font:600 24px 'Poppins',sans-serif}
+.pf2 h2{margin:16px 0 6px;font:600 13px 'Poppins',sans-serif}
+.pf2__jasa{margin:2px 0;font-size:14px}
+.pf2__redup{color:#8a8f98;font-size:12px}
+.pf2__bio{font-size:13px;line-height:1.7;margin:10px 0 0}
+.pf2__stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.pf2__stat p{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;margin:0;font-size:13px}
+.pf2__stat svg{color:#ff8d28}
+.pf2__stat span{grid-column:2;font-size:11px;color:#8a8f98}
+.pf2__chip{display:flex;flex-wrap:wrap;gap:8px}
+.pf2__chip span{padding:4px 12px;border-radius:20px;background:#ffe3cc;color:#a85a14;font-size:12px}
+.pf2__kontak{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:18px 0 8px;padding-top:14px;border-top:1px solid #eee}
+.pf2__kontak a{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:#ff8d28;text-decoration:none;overflow-wrap:anywhere}
+.pf2__kontak button,.pf2__bawah button{margin-left:auto;display:inline-flex;gap:6px;align-items:center;padding:7px 20px;border:0;border-radius:20px;background:#ff8d28;color:#fff;font-weight:600;font-size:12px;cursor:pointer}
+.pf2__tab{display:flex;gap:40px;margin-bottom:22px;border-bottom:1px solid #ddd}
+.pf2__tab button{padding:0 4px 10px;border:0;border-bottom:3px solid transparent;background:none;color:#888;font-size:14px;cursor:pointer}
+.pf2__tab button.on{color:#ff8d28;border-color:#ff8d28}
+.pf2__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),400px));gap:24px}
+.pf2__item{display:flex;flex-direction:column;min-height:500px;border:1px solid #ccc;border-radius:15px;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.pf2__item:hover{box-shadow:0 8px 20px rgba(0,0,0,.15);transform:translateY(-3px)}
+.pf2__cover{height:140px}
+.pf2__cover img{width:100%;height:100%;object-fit:cover}
+.pf2__isi{display:flex;flex-direction:column;flex:1;padding:18px 20px;font-size:13px}
+.pf2__penjual{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+.pf2__penjual b,.pf2__penjual small{display:block;font-weight:400}
+.pf2__penjual small{font-size:11px;color:#8a8f98}
+.pf2__isi h3{font:500 16px 'Poppins',sans-serif}
+.pf2__isi>p{color:#999;font-size:12px}
+.pf2__bawah{display:flex;align-items:center;margin-top:auto;padding-top:14px;border-top:1px solid #ddd}
+.pf2__bawah small{display:block}
+.pf2__bawah b{color:#ff8d28}
+.pf2__grid--porto{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),230px))}
+.pf2 figure{margin:0;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.pf2 figure img{width:100%;height:160px;object-fit:cover;display:block}
+.pf2 figcaption{padding:10px 12px;font-size:12px}
+.pf2__ulasan{padding:14px 0;border-bottom:1px solid #eee;font-size:13px}
+.pf2__ulasan header{display:flex;gap:12px;align-items:center}
+.pf2__ulasan header div{flex:1}
+.pf2__ulasan small{display:block;color:#999;font-size:11px}
+.pf2__ulasan em{color:#999;font-size:11px}
+@media (max-width:700px){.pf2__atas{flex-direction:column;align-items:center}.pf2__kartu{padding:20px}.pf2__stat{grid-template-columns:1fr 1fr}.pf2__tab{gap:20px}}
