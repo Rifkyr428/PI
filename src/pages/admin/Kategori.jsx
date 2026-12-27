@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-// Axios → request ke backend API, SweetAlert2 → popup notifikasi
-import axios from "axios";
+// http (axios + token login) → request ke backend API, SweetAlert2 → popup notifikasi
 import Swal from "sweetalert2";
 import { SquarePen, Trash2, Plus } from "lucide-react";
-import { API } from "../../utils/api";
+import { http, pesanError } from "../../utils/api";
 
 function Kategori() {
   const [data, setData] = useState([]); // data kategori dari database
@@ -12,7 +11,7 @@ function Kategori() {
   const [hapusId, setHapusId] = useState(null); // id yang akan dihapus
 
   const getData = () => {
-    axios.get(`${API}/get_kategori.php`).then((res) => setData(res.data));
+    http.get("/get_kategori.php").then((res) => setData(res.data));
   };
 
   // Jalankan getData saat halaman pertama dibuka
@@ -23,16 +22,19 @@ function Kategori() {
   const notif = (text) =>
     Swal.fire({ icon: "success", title: "Berhasil!", text, timer: 1500, showConfirmButton: false });
 
+  const gagal = (err) =>
+    Swal.fire({ icon: "error", title: "Gagal", text: pesanError(err) });
+
   const peringatanKosong = () =>
     Swal.fire({ icon: "warning", title: "Oops!", text: "Nama kategori tidak boleh kosong" });
 
   const handleTambah = () => {
     if (!nama.trim()) return peringatanKosong(); // validasi input kosong
-    axios.post(`${API}/tambah_kategori.php`, { nama_kategori: nama }).then(() => {
+    http.post("/tambah_kategori.php", { nama_kategori: nama }).then(() => {
       setNama("");
       getData();
       notif("Kategori berhasil ditambahkan");
-    });
+    }).catch(gagal);
   };
 
   const handleEdit = (item) => {
@@ -42,20 +44,20 @@ function Kategori() {
 
   const handleUpdate = () => {
     if (!nama.trim()) return peringatanKosong();
-    axios.post(`${API}/edit_kategori.php`, { id: editId, nama_kategori: nama }).then(() => {
+    http.post("/edit_kategori.php", { id: editId, nama_kategori: nama }).then(() => {
       setNama("");
       setEditId(null);
       getData();
       notif("Kategori berhasil diupdate");
-    });
+    }).catch(gagal);
   };
 
   const handleDelete = () => {
-    axios.post(`${API}/hapus_kategori.php`, { id: hapusId }).then(() => {
+    http.post("/hapus_kategori.php", { id: hapusId }).then(() => {
       setHapusId(null);
       getData();
       notif("Kategori berhasil dihapus");
-    });
+    }).catch(gagal);
   };
 
   return (
