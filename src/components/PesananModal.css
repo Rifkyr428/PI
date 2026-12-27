@@ -1,0 +1,28 @@
+.pm{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.5);font-family:'Poppins',sans-serif}
+.pm *{box-sizing:border-box}
+.pm .pm__kotak{position:relative;width:100%;max-width:480px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:18px;padding:26px 28px;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:pm-masuk .18s ease-out}
+@keyframes pm-masuk{from{opacity:0;transform:translateY(10px)}}
+.pm h3{margin:0;font:600 17px 'Poppins',sans-serif;color:#ff8d28}
+.pm .pm__info{margin:4px 32px 18px 0;font-size:12px;color:#8a8f98}
+.pm .pm__x{position:absolute;top:16px;right:16px;border:0;background:none;color:#9ca3af;cursor:pointer;padding:4px}
+.pm .pm__grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pm .pm__btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 14px;border:1px solid #ff8d28;border-radius:8px;background:#ff8d28;color:#fff;font:600 13px 'Poppins',sans-serif;cursor:pointer;transition:filter .15s,transform .15s}
+.pm .pm__btn:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-1px)}
+.pm .pm__btn:disabled{opacity:.4;cursor:not-allowed}
+.pm .pm__btn.is-kini{opacity:1;background:#fff3e6;color:#c2610f}
+.pm .pm__btn--garis{background:#fff;color:#ff8d28}
+.pm .pm__btn--merah{background:#d6333f;border-color:#d6333f}
+.pm .pm__ket{margin:12px 0 0;font-size:11px;color:#9ca3af}
+.pm .pm__tanya{font-size:13px;color:#374151}
+.pm .pm__aksi{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:18px}
+.pm .pm__aksi--kanan{display:flex;justify-content:flex-end}
+.pm .pm__aksi--kanan .pm__btn{min-width:140px}
+.pm .pm__unggah{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 16px;border:2px dashed #c9ccd3;border-radius:10px;background:#f1f2f4;color:#ff8d28;text-align:center;cursor:pointer}
+.pm .pm__unggah:hover,.pm .pm__unggah.is-seret,.pm .pm__unggah:focus-within{border-color:#ff8d28;background:#fff6ee}
+.pm .pm__unggah input{position:absolute;width:1px;height:1px;opacity:0}
+.pm .pm__unggah b{font-size:13px;font-weight:600;word-break:break-all}
+.pm .pm__unggah small{font-size:11px;color:#8a8f98}
+.pm .pm__label{display:block;margin:16px 0 6px;font-size:13px;font-weight:500;color:#111}
+.pm textarea{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font:400 13px 'Poppins',sans-serif;resize:vertical}
+.pm textarea:focus{outline:2px solid #ffc895;border-color:#ff8d28}
+.pm .pm__galat{margin:12px 0 0;font-size:12px;color:#c92a2a}

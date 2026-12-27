@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { http, pesanError, rupiah, urlFile } from "../../utils/api";
 import { formatRupiah, TARIF_MONETISASI } from "../../utils/laporanAcuan.js";
 import { asset } from "../../utils/asset.js";
+import { ModalKirim, ModalStatus } from "../../components/PesananModal.jsx";
 
 // Pesanan contoh: selalu tampil di bawah pesanan asli, perubahannya hanya di layar
 const PESANAN_AWAL = [
@@ -125,6 +126,7 @@ const petakan = (o) => ({
 
 function temaHeaderStatus(statusStr) {
   const s = String(statusStr || "").toLowerCase();
+  if (s.includes("cancel")) return { headerBg: "#f3f4f6", headerColor: "#4b5563", borderColor: "#d1d5db" };
   if (s.includes("complet") || s.includes("selesai")) {
     return {
       headerBg: "#dcfce7",
@@ -206,7 +208,7 @@ function AvatarKlien({ nama, foto }) {
   );
 }
 
-export default function MahasiswaPesanan({ onBukaChat }) {
+export default function MahasiswaPesanan({ onBukaChat = undefined }) {
   const navigate = useNavigate();
   const [daftar, setDaftar] = useState(PESANAN_AWAL);
   const [memuat, setMemuat] = useState(true);
@@ -214,9 +216,6 @@ export default function MahasiswaPesanan({ onBukaChat }) {
   const [tabAktif, setTabAktif] = useState("Semua");
   const [modalKirim, setModalKirim] = useState(null);
   const [modalStatus, setModalStatus] = useState(null);
-  const [fileUpload, setFileUpload] = useState(null);
-  const [catatan, setCatatan] = useState("");
-  const [mengirim, setMengirim] = useState(false);
 
   const muat = useCallback(
     () =>
@@ -244,19 +243,22 @@ export default function MahasiswaPesanan({ onBukaChat }) {
     [daftar, tabAktif]
   );
 
-  const simpanPerubahanStatus = async (e) => {
-    e.preventDefault();
-    if (modalStatus.contoh) {
-      setDaftar((l) => l.map((x) => (x.id === modalStatus.id ? { ...x, status: "in_progress" } : x)));
-      return setModalStatus(null);
+  const ubahContoh = (id, data) => setDaftar((l) => l.map((x) => (x.id === id ? { ...x, ...data } : x)));
+
+  // Mengembalikan pesan error, atau "" jika berhasil
+  const ubahStatus = async (status) => {
+    if (status === "review") { setModalKirim(modalStatus); setModalStatus(null); return ""; } // "Send" butuh file
+    if (modalStatus.contoh) ubahContoh(modalStatus.id, { status });
+    else {
+      try {
+        await http.post("/update_status_pesanan.php", { id: modalStatus.id, status });
+        await muat();
+      } catch (err) {
+        return pesanError(err, "Status gagal diubah.");
+      }
     }
-    try {
-      await http.post("/update_status_pesanan.php", { id: modalStatus.id, status: "in_progress" });
-      setModalStatus(null);
-      await muat();
-    } catch (err) {
-      alert(pesanError(err, "Status gagal diubah."));
-    }
+    setModalStatus(null);
+    return "";
   };
 
   const bukaChatKlien = (item) => {
@@ -265,33 +267,22 @@ export default function MahasiswaPesanan({ onBukaChat }) {
     navigate("/mahasiswa/chat", { state });
   };
 
-  const kirimHasilPekerjaan = async (e) => {
-    e.preventDefault();
-    if (!fileUpload) return alert("Pilih file hasil pekerjaan terlebih dahulu (maks. 20 MB).");
-    if (fileUpload.size > 20 * 1024 * 1024) return alert("Ukuran file maksimal 20 MB.");
-
-    if (modalKirim.contoh) {
-      setDaftar((l) => l.map((x) => (x.id === modalKirim.id ? { ...x, status: "review", fileHasil: fileUpload.name } : x)));
-      setFileUpload(null);
-      return setModalKirim(null);
+  const kirimHasil = async (file, catatan) => {
+    if (modalKirim.contoh) ubahContoh(modalKirim.id, { status: "review", fileHasil: file.name, catatanHasil: catatan });
+    else {
+      try {
+        const formData = new FormData();
+        formData.append("pesanan_id", modalKirim.id);
+        formData.append("catatan", catatan);
+        formData.append("file_hasil", file);
+        await http.post("/kirim_file_pesanan.php", formData);
+        await muat();
+      } catch (err) {
+        return pesanError(err, "File gagal dikirim.");
+      }
     }
-    setMengirim(true);
-    try {
-      const formData = new FormData();
-      formData.append("pesanan_id", modalKirim.id);
-      formData.append("catatan", catatan);
-      formData.append("file_hasil", fileUpload);
-      await http.post("/kirim_file_pesanan.php", formData);
-      alert(`File "${fileUpload.name}" berhasil dikirim ke ${modalKirim.klien}.`);
-      setFileUpload(null);
-      setCatatan("");
-      setModalKirim(null);
-      await muat();
-    } catch (err) {
-      alert(pesanError(err, "File gagal dikirim."));
-    } finally {
-      setMengirim(false);
-    }
+    setModalKirim(null);
+    return "";
   };
 
   const pillStyle = (aktif) => ({
@@ -477,10 +468,9 @@ export default function MahasiswaPesanan({ onBukaChat }) {
                       <button
                         type="button"
                         onClick={() => {
-                          if (item.status !== "in_progress" && item.status !== "revision")
+                          if (!item.contoh && item.status !== "in_progress" && item.status !== "revision")
                             return alert("Hasil hanya bisa dikirim saat pesanan In Progress atau Revision.");
                           setModalKirim(item);
-                          setCatatan("");
                         }}
                         style={actionBtnStyle}
                       >
@@ -490,7 +480,6 @@ export default function MahasiswaPesanan({ onBukaChat }) {
                       <button
                         type="button"
                         onClick={() => {
-                          if (item.status !== "waiting") return alert("Status hanya bisa diubah saat pesanan Waiting.");
                           setModalStatus(item);
                         }}
                         style={actionBtnStyle}
@@ -532,172 +521,8 @@ export default function MahasiswaPesanan({ onBukaChat }) {
         )}
       </div>
 
-      {/* Modal Edit Status */}
-      {modalStatus && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(15, 23, 42, 0.45)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 16,
-            zIndex: 50,
-          }}
-        >
-          <form
-            onSubmit={simpanPerubahanStatus}
-            style={{
-              background: "#fff",
-              borderRadius: 14,
-              padding: 20,
-              width: "100%",
-              maxWidth: 400,
-              border: "1px solid #eceef2",
-              display: "grid",
-              gap: 12,
-            }}
-          >
-            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>
-              Ubah Status Pesanan {modalStatus.kode}
-            </h3>
-            <p style={{ margin: 0, fontSize: 12, color: "#6b7280" }}>
-              Klien: <strong>{modalStatus.klien}</strong> — {modalStatus.jasa}
-            </p>
-            <p style={{ margin: 0, fontSize: 13 }}>Terima pesanan ini dan ubah statusnya menjadi <b>Diproses</b>?</p>
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 4 }}>
-              <button
-                type="button"
-                onClick={() => setModalStatus(null)}
-                style={{
-                  background: "#fff",
-                  color: "#374151",
-                  border: "1px solid #d1d5db",
-                  borderRadius: 8,
-                  padding: "7px 14px",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                style={{
-                  background: "#ff8f28",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 8,
-                  padding: "7px 14px",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                Terima & Kerjakan
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Modal Kirim Hasil */}
-      {modalKirim && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(15, 23, 42, 0.45)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 16,
-            zIndex: 50,
-          }}
-        >
-          <form
-            onSubmit={kirimHasilPekerjaan}
-            style={{
-              background: "#fff",
-              borderRadius: 14,
-              padding: 20,
-              width: "100%",
-              maxWidth: 440,
-              border: "1px solid #eceef2",
-              display: "grid",
-              gap: 12,
-            }}
-          >
-            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>
-              Kirim Hasil ke {modalKirim.klien} ({modalKirim.kode})
-            </h3>
-            <div>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
-                File Hasil Pekerjaan (Maks. 20 MB)
-              </label>
-              <input
-                type="file"
-                onChange={(e) => setFileUpload(e.target.files?.[0] || null)}
-                style={{ fontSize: 12, width: "100%" }}
-              />
-            </div>
-            <div>
-              <label style={{ display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
-                Catatan untuk Klien
-              </label>
-              <input
-                type="text"
-                placeholder="Contoh: File master & aset sudah siap digunakan"
-                value={catatan}
-                onChange={(e) => setCatatan(e.target.value)}
-                style={{
-                  width: "100%",
-                  padding: "8px 12px",
-                  borderRadius: 8,
-                  border: "1px solid #cbd5e1",
-                  fontSize: 13,
-                }}
-              />
-            </div>
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 4 }}>
-              <button
-                type="button"
-                onClick={() => setModalKirim(null)}
-                style={{
-                  background: "#fff",
-                  color: "#374151",
-                  border: "1px solid #d1d5db",
-                  borderRadius: 8,
-                  padding: "7px 14px",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                disabled={mengirim}
-                style={{
-                  background: "#ff8f28",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 8,
-                  padding: "7px 14px",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                {mengirim ? "Mengirim..." : "Kirim Hasil"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      {modalStatus && <ModalStatus pesanan={modalStatus} onPilih={ubahStatus} onTutup={() => setModalStatus(null)} />}
+      {modalKirim && <ModalKirim pesanan={modalKirim} onKirim={kirimHasil} onTutup={() => setModalKirim(null)} />}
     </div>
   );
 }

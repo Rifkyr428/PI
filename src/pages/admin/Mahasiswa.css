@@ -1,0 +1,28 @@
+.mhs{display:flex;flex-direction:column}
+.mhs-rating{position:absolute;top:16px;right:16px;font-size:12px;font-weight:600;color:#ff8d28}
+.mhs-kepala{display:flex;gap:12px;padding:18px 56px 0 16px}
+.mhs-kepala img{flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover}
+.mhs-kepala h3{margin:0;font:600 15px 'Poppins',sans-serif}
+.mhs-kepala h3 span{margin-left:6px;padding:2px 9px;border-radius:20px;background:#dcfce7;color:#178a3c;font-size:10px}
+.mhs-kepala p{margin:2px 0 0;font-size:11px;color:#8a8f98}
+.mhs-kepala .mhs-kampus{color:#222}
+.mhs-kampus svg,.mhs-kontak svg,.ktm svg{color:#ff8d28;vertical-align:-2px}
+.mhs-tengah{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;padding:14px 16px;font-size:11px}
+.mhs-kontak p{margin:0 0 8px;color:#6b7280;overflow-wrap:anywhere;font-size:12px}
+.mhs-chip{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.mhs-chip span{padding:3px 8px;border-radius:20px;background:#ffe3cc;color:#a85a14;font-size:10px}
+.mhs-angka{display:grid;grid-template-columns:repeat(3,1fr);margin:0 16px 10px;padding:8px 0;border:1px solid #e5e7eb;border-radius:10px;text-align:center}
+.mhs-angka p{display:flex;flex-direction:column;margin:0;font-size:10px}
+.mhs-angka p+p{border-left:1px solid #eee}
+.mhs-angka b{font-size:14px;color:#1a9e48}
+.mhs-angka p:nth-child(2) b{color:#e8830c}
+.mhs-angka small{font-size:8px;color:#9ca3af}
+.mhs-jasa{margin:4px 0 0;font-weight:600}
+.ktm{position:relative;margin:0 0 14px;border:1px solid #ffd2a8;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#fff,#fff3e6)}
+.ktm figcaption{padding:8px 12px;background:#151f33;color:#fff;font-size:11px;font-weight:600}
+.ktm>div{display:flex;gap:14px;padding:12px}
+.ktm img{width:72px;height:88px;object-fit:cover;border-radius:6px;background:#eee}
+.ktm p{display:flex;flex-direction:column;min-width:0;margin:0;font-size:11px;color:#555;overflow-wrap:anywhere}
+.ktm p b{font-size:15px;color:#000;margin:2px 0 4px}
+.ktm p small{font-weight:700;color:#ff8d28}
+.ktm em{display:block;padding:4px;background:#fee2e2;color:#b91c1c;font:700 10px 'Poppins',sans-serif;text-align:center;letter-spacing:1px}

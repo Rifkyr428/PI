@@ -2,7 +2,7 @@
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import {
-  LayoutDashboard, ShoppingCart, Briefcase, Package, Users, UserRound, Megaphone, Wallet, LogOut,
+  LayoutDashboard, ShoppingCart, Briefcase, Users, UserRound, Megaphone, Wallet, LogOut,
 } from "lucide-react";
 import { logoutAdmin } from "../utils/auth";
 import "./Admin.css";
@@ -11,17 +11,16 @@ import "./Admin.css";
 const MENU = [
   { grup: "UTAMA", items: [
     { label: "Dashboard", icon: LayoutDashboard, to: "/admin", end: true },
-    { label: "Pesanan", icon: ShoppingCart },
+    { label: "Pesanan", to: "/admin/pesanan", icon: ShoppingCart },
   ]},
   { grup: "PLATFORM", items: [
     { label: "Jasa Kreatif", icon: Briefcase, to: "/admin/kategori" },
-    { label: "Produk", icon: Package, to: "/admin/produk" },
-    { label: "Mahasiswa", icon: Users },
-    { label: "User", icon: UserRound },
+    { label: "Mahasiswa", icon: Users, to: "/admin/mahasiswa" },
+    { label: "User", icon: UserRound, to: "/admin/user" },
   ]},
   { grup: "MONETISASI", items: [
-    { label: "Iklan & Sponsor", icon: Megaphone },
-    { label: "Keuangan", icon: Wallet },
+    { label: "Iklan & Sponsor", to: "/admin/iklan-sponsor", icon: Megaphone },
+    { label: "Keuangan", to: "/admin/keuangan", icon: Wallet },
   ]},
 ];
 
