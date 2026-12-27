@@ -25,4 +25,18 @@
 .pm .pm__label{display:block;margin:16px 0 6px;font-size:13px;font-weight:500;color:#111}
 .pm textarea{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:10px;font:400 13px 'Poppins',sans-serif;resize:vertical}
 .pm textarea:focus{outline:2px solid #ffc895;border-color:#ff8d28}
-.pm .pm__galat{margin:12px 0 0;font-size:12px;color:#c92a2a}
+.pm .pm__galat{margin:12px 0 0;font-size:12px;color:#c92a2a}.pm .pm__detail{margin:0}
+.pm .pm__detail div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid #f1f1f1;font-size:13px}
+.pm .pm__detail dt{font-weight:400;color:#8a8f98}
+.pm .pm__detail dd{margin:0;text-align:right;font-weight:500;color:#111;overflow-wrap:anywhere}
+.pm .pm__brief{margin:0;padding:10px 12px;background:#f8f9fb;border-radius:10px;font-size:12px;line-height:1.6;color:#374151;white-space:pre-wrap}
+.pm .pm__harga{margin-top:14px;padding:4px 14px;border:1px solid #ffd9b3;border-radius:12px}
+.pm .pm__harga .pm__total{border:0}
+.pm .pm__total dt,.pm .pm__total dd{font-weight:700;color:#ff8d28}
+.pm .pm__progres{display:flex;list-style:none;margin:0 0 4px;padding:0}
+.pm .pm__progres li{flex:1;padding-top:8px;border-top:3px solid #e5e7eb;text-align:center;font-size:10px;color:#9ca3af}
+.pm .pm__progres li.on{border-color:#ff8d28;color:#ff8d28;font-weight:600}
+.pm .pm__file{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:6px;border:1px solid #eee;border-radius:10px;font-size:12px;color:#ff8d28}
+.pm .pm__file span{flex:1;min-width:0;color:#111;overflow-wrap:anywhere}
+.pm .pm__file small{color:#9ca3af;white-space:nowrap}
+.pm .pm__file button{display:inline-flex;gap:4px;align-items:center;padding:4px 10px;border:1px solid #ff8d28;border-radius:6px;background:#fff;color:#ff8d28;font-size:11px;cursor:pointer}

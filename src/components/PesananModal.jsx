@@ -1,6 +1,8 @@
 // Pop-up "Edit Status" dan "Kirim Hasil" untuk pesanan mahasiswa (mengikuti Figma Pesanan 39 & 40)
 import { useEffect, useState } from "react";
-import { Check, FileText, Upload, X } from "lucide-react";
+import { Check, Download, FileText, Upload, X } from "lucide-react";
+import { http, pesanError, unduhFile } from "../utils/api";
+import { formatRupiah, TARIF_MONETISASI } from "../utils/laporanAcuan.js";
 import "./PesananModal.css";
 
 const PILIHAN = [
@@ -9,6 +11,8 @@ const PILIHAN = [
   ["completed", "Completed"], ["cancelled", "Cancel"],
 ];
 const MAKS = 20 * 1024 * 1024;
+const TAHAP = [["pending", "Bayar"], ["waiting", "Konfirmasi"], ["in_progress", "Diproses"], ["review", "Terkirim"], ["completed", "Selesai"]];
+const LABEL_BAYAR = { settlement: "Lunas", capture: "Lunas", pending: "Menunggu pembayaran", expire: "Kedaluwarsa", cancel: "Dibatalkan", deny: "Ditolak" };
 
 // Status yang boleh dipilih mahasiswa. Pesanan contoh bebas; pesanan asli mengikuti alur.
 const boleh = (p, s) => {
@@ -121,6 +125,83 @@ export function ModalKirim({ pesanan, onKirim, onTutup }) {
           <button type="button" className="pm__btn pm__btn--garis" disabled={sibuk} onClick={onTutup}>Batal</button>
         </div>
       </form>
+    </Bingkai>
+  );
+}
+export function ModalDetail({ pesanan: p, onTutup }) {
+  const [d, setD] = useState(null);
+  const [galat, setGalat] = useState("");
+
+  // Sumber data sama dengan halaman Detail Pesanan milik UMKM
+  useEffect(() => {
+    if (p.contoh) return;
+    http.get("/get_detail_pesanan.php", { params: { id: p.id } })
+      .then((r) => setD(r.data))
+      .catch((e) => setGalat(pesanError(e, "Detail pesanan gagal dimuat.")));
+  }, [p.id, p.contoh]);
+
+  const o = d?.pesanan || {};
+  const file = (jenis) => (d?.file || []).filter((f) => f.jenis === jenis);
+  const bayar = d?.pembayaran?.find((b) => b.status === "settlement" || b.status === "capture") || d?.pembayaran?.[0];
+  const biaya = Number(o.biaya_layanan || 0);
+  const harga = d ? Number(o.total) - biaya : p.harga;
+  const komisi = Math.round((harga * TARIF_MONETISASI.komisiPersen) / 100);
+  const status = o.status || p.status;
+  const indeks = TAHAP.findIndex(([k]) => k === (status === "revision" ? "in_progress" : status));
+  const unduh = async (f) => {
+    try { await unduhFile(f.id, f.nama_asli); } catch (e) { setGalat(pesanError(e, "File gagal diunduh.")); }
+  };
+  const daftarFile = (list, kosong) =>
+    list.length === 0 ? <p className="pm__brief">{kosong}</p> : list.map((f) => (
+      <div className="pm__file" key={f.id}>
+        <FileText size={16} /><span>{f.nama_asli}</span><small>{Math.max(1, Math.round(f.ukuran / 1024))} KB</small>
+        <button type="button" onClick={() => unduh(f)}><Download size={12} /> Unduh</button>
+      </div>
+    ));
+  const Data = ({ isi }) => <dl className="pm__detail">{isi.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || "-"}</dd></div>)}</dl>;
+
+  return (
+    <Bingkai judul="Detail Pesanan" pesanan={p} sibuk={false} onTutup={onTutup}>
+      {!p.contoh && !d && !galat && <p className="pm__ket">Memuat detail pesanan...</p>}
+      {galat && <p className="pm__galat" role="alert">{galat}</p>}
+
+      {status !== "cancelled" && (
+        <ol className="pm__progres">{TAHAP.map(([k, label], i) => <li key={k} className={i <= indeks ? "on" : ""}>{label}</li>)}</ol>
+      )}
+
+      <p className="pm__label">Jasa yang dipesan</p>
+      <Data isi={[["Jasa", o.judul_jasa || p.jasa], ["Klien", p.klien], ["Status", p.statusLabel]]} />
+
+      <p className="pm__label">Brief kebutuhan</p>
+      <p className="pm__brief">{o.catatan || p.brief || "Klien tidak menulis brief."}</p>
+      <p className="pm__label">Catatan tambahan</p>
+      <p className="pm__brief">{o.catatan_tambahan || "Tidak ada catatan tambahan."}</p>
+
+      <p className="pm__label">File referensi</p>
+      {daftarFile(file("referensi"), "Tidak ada file referensi.")}
+      <p className="pm__label">Hasil pekerjaan</p>
+      {daftarFile(file("hasil"), p.fileHasil ? "File hasil sudah dikirim." : "Belum ada hasil yang dikirim.")}
+
+      <p className="pm__label">Rincian pembayaran</p>
+      <Data isi={[
+        [`Harga jasa ×${o.jumlah || p.jumlah || 1}`, formatRupiah(harga)],
+        ...(d ? [["Biaya layanan", formatRupiah(biaya)], ["Total dibayar klien", formatRupiah(o.total)]] : []),
+        ["Status pembayaran", bayar ? LABEL_BAYAR[bayar.status] || bayar.status : d ? "Belum dibayar" : "-"],
+        [`Komisi platform ${TARIF_MONETISASI.komisiPersen}%`, `- ${formatRupiah(komisi)}`],
+        ["Anda terima", formatRupiah(harga - komisi)],
+      ]} />
+
+      <p className="pm__label">Informasi pesanan</p>
+      <Data isi={[
+        ["Tanggal pesan", p.tanggalOrder],
+        ["Deadline", [p.deadline, p.sisaHari].filter(Boolean).join(" • ")],
+        ["Revisi", d ? `${o.revisi_terpakai}/${o.maks_revisi}` : "-"],
+      ]} />
+
+      {p.contoh && <p className="pm__ket">Pesanan contoh: tidak punya file atau catatan tambahan.</p>}
+      <div className="pm__aksi pm__aksi--kanan">
+        <button type="button" className="pm__btn pm__btn--garis" onClick={onTutup}>Tutup</button>
+      </div>
     </Bingkai>
   );
 }

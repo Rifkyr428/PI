@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { http, pesanError, rupiah, urlFile } from "../../utils/api";
 import { formatRupiah, TARIF_MONETISASI } from "../../utils/laporanAcuan.js";
 import { asset } from "../../utils/asset.js";
-import { ModalKirim, ModalStatus } from "../../components/PesananModal.jsx";
+import { ModalDetail, ModalKirim, ModalStatus } from "../../components/PesananModal.jsx";
 
 // Pesanan contoh: selalu tampil di bawah pesanan asli, perubahannya hanya di layar
 const PESANAN_AWAL = [
@@ -118,6 +118,7 @@ const petakan = (o) => ({
   jasa: o.judul_jasa,
   brief: o.catatan || "",
   harga: Number(o.total || 0) - Number(o.biaya_layanan || 0),
+  jumlah: o.jumlah,
   status: o.status,
   deadline: tanggal(o.deadline),
   sisaHari: sisaHari(o.deadline, o.status),
@@ -243,6 +244,7 @@ export default function MahasiswaPesanan({ onBukaChat = undefined }) {
     [daftar, tabAktif]
   );
 
+  const [detail, setDetail] = useState(null); // pesanan yang dibuka detailnya
   const ubahContoh = (id, data) => setDaftar((l) => l.map((x) => (x.id === id ? { ...x, ...data } : x)));
 
   // Mengembalikan pesan error, atau "" jika berhasil
@@ -495,6 +497,10 @@ export default function MahasiswaPesanan({ onBukaChat = undefined }) {
                           <button type="button" onClick={() => jawab(item, "cancelled")} style={{ ...actionBtnStyle, borderColor: "#d6333f", color: "#d6333f" }}>Tolak</button>
                         </>
                       )}
+                      <button type="button" onClick={() => setDetail(item)} style={actionBtnStyle}>
+                        <span>📄</span>
+                        <span>Detail Pesanan</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
@@ -539,6 +545,7 @@ export default function MahasiswaPesanan({ onBukaChat = undefined }) {
         )}
       </div>
 
+      {detail && <ModalDetail pesanan={{ ...detail, statusLabel: JUDUL_STATUS[detail.status] || detail.status }} onTutup={() => setDetail(null)} />}
       {modalStatus && <ModalStatus pesanan={modalStatus} onPilih={ubahStatus} onTutup={() => setModalStatus(null)} />}
       {modalKirim && <ModalKirim pesanan={modalKirim} onKirim={kirimHasil} onTutup={() => setModalKirim(null)} />}
     </div>
