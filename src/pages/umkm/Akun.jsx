@@ -13,7 +13,7 @@ const BARIS = [
   ["nama", "Nama"],
   ["email", "Email"],
   ["telepon", "Nomor Telepon"],
-  ["nama_umkm", "Nama UMKM"],
+  ["nama_umkm", "Nama Toko"],
 ];
 
 function Akun() {
@@ -25,6 +25,22 @@ function Akun() {
   useEffect(() => {
     http.get("/get_profil.php").then((r) => perbaruiUser(r.data)).catch(() => {});
   }, []);
+
+  const unggahToko = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) return Swal.fire({ icon: "error", title: "Ukuran gambar maksimal 5 MB" });
+    const fd = new FormData();
+    fd.append("foto_toko", file);
+    try {
+      const r = await http.post("/edit_profil.php", fd);
+      perbaruiUser(r.data.user);
+      Swal.fire({ icon: "success", title: "Gambar toko disimpan", timer: 1500, showConfirmButton: false });
+    } catch (err) {
+      Swal.fire({ icon: "error", title: "Gagal", text: pesanError(err) });
+    }
+  };
 
   const tersimpan = (userBaru, pesan) => {
     if (userBaru) perbaruiUser(userBaru);
@@ -74,6 +90,18 @@ function Akun() {
           </div>
         ))}
 
+        <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 11, flexWrap: "wrap" }}>
+          <span style={{ width: 150, fontWeight: 500 }}>Gambar Toko</span>
+          <span style={{ flex: 1, display: "flex", justifyContent: "flex-end" }}>
+            {user?.foto_toko
+              ? <img src={urlFile(user.foto_toko)} alt="Toko" style={{ width: 180, height: 110, objectFit: "cover", borderRadius: 8 }} />
+              : <span style={{ color: "#888" }}>Belum ada gambar</span>}
+          </span>
+          <label className="um-btn" style={{ height: 24, padding: "0 18px", fontSize: 9, display: "inline-flex", alignItems: "center", cursor: "pointer" }}>
+            Edit
+            <input type="file" accept=".jpg,.jpeg,.png,.webp" onChange={unggahToko} hidden />
+          </label>
+        </div>
         <hr style={{ margin: "24px 0 18px", borderColor: "#e5e5e5" }} />
         <h3 style={{ fontSize: 15, fontWeight: 500, margin: "0 0 14px" }}>Password</h3>
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 11 }}>

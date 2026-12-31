@@ -14,6 +14,35 @@ const LABEL_BAYAR = { settlement: "Lunas", capture: "Lunas", pending: "Menunggu 
 const ukuran = (b) => (b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1048576).toFixed(1)} MB`);
 const tanggal = (s) => (s ? new Date(String(s).replace(" ", "T")).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "-");
 
+function FormUlasan({ idPesanan, onSelesai }) {
+  const [rating, setRating] = useState(5);
+  const [komentar, setKomentar] = useState("");
+  const [galat, setGalat] = useState("");
+  const kirim = async (e) => {
+    e.preventDefault();
+    try {
+      await http.post("/tambah_ulsanan.php", { id_pesanan: idPesanan, rating, komentar });
+      onSelesai();
+    } catch (err) {
+      setGalat(err.response?.data?.message || "Ulasan gagal dikirim.");
+    }
+  };
+  return (
+    <form onSubmit={kirim}>
+      <div>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button type="button" key={n} aria-label={`${n} bintang`} onClick={() => setRating(n)}
+            style={{ border: 0, background: "none", fontSize: 24, cursor: "pointer", color: n <= rating ? "#ff8d28" : "#d1d5db" }}>★</button>
+        ))}
+      </div>
+      <textarea value={komentar} onChange={(e) => setKomentar(e.target.value)} rows={3} maxLength={500} placeholder="Tulis ulasan Anda"
+        style={{ width: "100%", padding: 10, border: "1px solid #ddd", borderRadius: 8, margin: "6px 0" }} />
+      {galat && <p role="alert" style={{ color: "#c92a2a", fontSize: 12 }}>{galat}</p>}
+      <button type="submit" className="dp__btn dp__btn--fill">Kirim Ulasan</button>
+    </form>
+  );
+}
+
 function DetailPesanan() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -127,6 +156,14 @@ function DetailPesanan() {
         </div>
 
         <div>
+          {o.status === "completed" && (
+            <div className="dp__card">
+              <h3>Ulasan</h3>
+              {d.ulasan
+                ? <p className="dp__teks">{"★".repeat(d.ulasan.rating)} {d.ulasan.komentar}</p>
+                : <FormUlasan idPesanan={o.id} onSelesai={muat} />}
+            </div>
+          )}
           <div className="dp__card">
             <h3>Rincian Pembayaran</h3>
             <div className="dp__row"><span>Harga Jasa ×{o.jumlah}</span><b>{rupiah(o.total - o.biaya_layanan)}</b></div>

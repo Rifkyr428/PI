@@ -161,9 +161,9 @@ function ChatBox() {
       }
     : null;
 
-  const [daftar, setDaftar] = useState(KONTAK_DEMO);
+  const [daftar, setDaftar] = useState([]);
   const [draft, setDraft] = useState(awal);
-  const [aktif, setAktif] = useState(awal ? null : -1);
+  const [aktif, setAktif] = useState(null);
   const [pesanMap, setPesanMap] = useState(PESAN_DEMO);
   const [teks, setTeks] = useState("");
   const [lampiran, setLampiran] = useState(null);
@@ -187,7 +187,8 @@ function ChatBox() {
           judul_jasa: x.judul_jasa || x.brand || "Percakapan",
           belum_dibaca: Number(x.belum_dibaca || x.unread || 0),
         }));
-        setDaftar([...normal, ...KONTAK_DEMO]);
+        // Kontak contoh hanya tampil selama akun ini belum punya percakapan
+        setDaftar(normal.length ? normal : KONTAK_DEMO);
         return normal;
       }
       return [];
@@ -208,8 +209,8 @@ function ChatBox() {
           setAktif(Number(ada.id));
           setDraft(null);
         }
-      } else if (d.length) {
-        setAktif(Number(d[0].id));
+      } else {
+        setAktif(Number(d.length ? d[0].id : -1));
       }
     });
     const t = setInterval(muatDaftar, 8000);
@@ -262,8 +263,8 @@ function ChatBox() {
   const pilihFile = (e) => {
     const f = e.target.files?.[0] || null;
     if (!f) return;
-    if (f.size > 20 * 1024 * 1024) {
-      setGalat("Ukuran lampiran maksimal 20 MB.");
+    if (f.size > 5 * 1024 * 1024) {
+      setGalat("Ukuran lampiran maksimal 5 MB.");
       return;
     }
     setLampiran(f);
@@ -295,7 +296,10 @@ function ChatBox() {
       const body = aktif
         ? { id_percakapan: aktif, isi: isiKirim, lampiran: namaFile }
         : { id_penerima: draft.id_lawan, isi: isiKirim, lampiran: namaFile };
-      const r = await http.post("/kirim_pesan.php", body);
+      const fd = new FormData();
+      Object.entries(body).forEach(([k, v]) => k !== "lampiran" && fd.append(k, v));
+      if (lampiran) fd.append("lampiran", lampiran); // isi file ikut terkirim
+      const r = await http.post("/kirim_pesan.php", fd);
       setTeks("");
       setLampiran(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -527,7 +531,10 @@ function ChatBox() {
                     <div style={{ fontSize: 12, lineHeight: 1.45 }}>{isiPesan}</div>
                     {p.lampiran && (
                       <div style={{ marginTop: 5, fontSize: 10.5, fontWeight: 600, opacity: 0.92 }}>
-                        📎 {p.lampiran}
+                        📎{" "}
+                        {p.lampiran.startsWith("upload/")
+                          ? <a href={urlFile(p.lampiran)} target="_blank" rel="noreferrer" style={{ color: "inherit" }}>{p.lampiran.split("/").pop().replace(/^\d+_[0-9a-f]+_/, "")}</a>
+                          : p.lampiran}
                       </div>
                     )}
                     {waktuPesan && (
@@ -605,6 +612,7 @@ function ChatBox() {
               <input
                 ref={fileInputRef}
                 type="file"
+                accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.zip"
                 onChange={pilihFile}
                 style={{ display: "none" }}
               />

@@ -43,6 +43,7 @@ function ProfilJasa() {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const [server, setServer] = useState(null); // data akun yang sedang login
   const [menyimpan, setMenyimpan] = useState(false);
+  const [idJasa, setIdJasa] = useState(null);
   const isiDari = (u) => Object.fromEntries(KOLOM.map(([k, kol]) => [k, u[kol] || ""]));
 
   useEffect(() => {
@@ -50,6 +51,7 @@ function ProfilJasa() {
       .then(([a, b]) => {
         const u = { ...b?.data?.profil, ...a.data };
         const j = b?.data?.jasa?.[0];
+        setIdJasa(j?.id || null);
         setServer(u);
         setF((l) => ({ ...l, ...isiDari(u), ...(j && { judul: j.nama_produk, kategori: j.nama_kategori, deskripsi: (j.deskripsi || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " "), harga: Number(j.harga) }) }));
       })
@@ -66,6 +68,13 @@ function ProfilJasa() {
     try {
       const ubah = KOLOM.filter(([k, kol]) => (f[k] || "").trim() !== (server[kol] || ""));
       for (const [k, kol] of ubah) await http.post("/edit_profil.php", { [kol]: f[k].trim() }).catch(() => {});
+      // Jasa: simpan ke tabel produk supaya terlihat oleh UMKM
+      const kategori = (await http.get("/get_kategori.php")).data.find((k) => k.nama_kategori === f.kategori);
+      if (!kategori) throw new Error(`Kategori "${f.kategori}" belum ada. Minta admin menambahkannya.`);
+      const jasa = { nama_produk: f.judul.trim(), deskripsi: f.deskripsi.trim(), harga: Number(f.harga), id_kategori: kategori.id,
+        waktu_pengerjaan: parseInt(f.waktu, 10) || 7, maks_revisi: parseInt(f.revisi, 10) || 3 };
+      if (idJasa) await http.post("/edit_produk.php", { id: idJasa, ...jasa });
+      else setIdJasa((await http.post("/tambah_produk.php", jasa)).data.id);
       const u = (await http.get("/get_profil.php")).data;
       const publik = (await http.get("/get_penyedia.php", { params: { id: user?.id } })).data.profil;
       const baru = { ...publik, ...u };
@@ -73,8 +82,8 @@ function ProfilJasa() {
       setServer(baru);
       const gagal = ubah.filter(([k, kol]) => (baru[kol] || "") !== f[k].trim()).map((x) => x[2]);
       Swal.fire(gagal.length
-        ? { icon: "warning", title: "Sebagian belum tersimpan", text: `Server belum menyimpan: ${gagal.join(", ")}. Pengaturan jasa juga hanya tersimpan di browser ini.` }
-        : { icon: "success", title: "Profil tersimpan", text: "Pengaturan jasa baru tersimpan di browser ini, belum terlihat oleh UMKM." });
+        ? { icon: "warning", title: "Sebagian belum tersimpan", text: `Server belum menyimpan: ${gagal.join(", ")}.` }
+        : { icon: "success", title: "Profil & jasa tersimpan" });
     } catch (e) {
       Swal.fire({ icon: "error", title: "Gagal menyimpan", text: pesanError(e) });
     }

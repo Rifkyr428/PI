@@ -42,14 +42,14 @@ export default function PembayaranModal({ pesanan: p, onKonfirmasi, onTutup }) {
             <p><span>Biaya Komisi {TARIF_MONETISASI.komisiPersen}%</span><span>{formatRupiah(komisi)}</span></p>
             <p className="bayar__total"><span>Total Transfer</span><b>{formatRupiah(p.harga - komisi)}</b></p>
           </div>
-          <small className="bayar__ket">Data contoh: tidak ada uang yang dipindahkan.</small>
+          <small className="bayar__ket">Transfer dulu secara manual, lalu konfirmasi. Sistem hanya mencatatnya.</small>
           <div className="bayar__aksi">
             {selesai ? (
               <button type="button" className="penuh" onClick={onTutup}>Selesai</button>
             ) : (
               <>
                 <button type="button" className="garis" onClick={onTutup}>Batal</button>
-                <button type="button" onClick={() => { onKonfirmasi(p.id); setSelesai(true); }}>Konfirmasi</button>
+                <button type="button" onClick={async () => { const pesan = await onKonfirmasi(); if (pesan) alert(pesan); else setSelesai(true); }}>Konfirmasi</button>
               </>
             )}
           </div>

@@ -14,7 +14,7 @@ function Daftar() {
 
   const periksa = () => {
     if (!f.nama.trim()) return "Nama lengkap wajib diisi.";
-    if (!f.nama_umkm.trim()) return "Nama UMKM wajib diisi.";
+    if (!f.nama_umkm.trim()) return "Nama toko wajib diisi.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return "Format email tidak valid.";
     if (!/^\+?[0-9\s-]{9,20}$/.test(f.telepon.trim())) return "Nomor telepon tidak valid (9–20 digit).";
     if (f.password.length < 8) return "Password minimal 8 karakter.";
@@ -49,7 +49,7 @@ function Daftar() {
 
           <div className="lg__grid">
             <input className="lg__field lg__full" placeholder="Nama lengkap" value={f.nama} onChange={ubah("nama")} />
-            <input className="lg__field lg__full" placeholder="Nama UMKM" value={f.nama_umkm} onChange={ubah("nama_umkm")} />
+            <input className="lg__field lg__full" placeholder="Nama toko" value={f.nama_umkm} onChange={ubah("nama_umkm")} />
             <input className="lg__field lg__full" placeholder="Email" value={f.email} onChange={ubah("email")} autoComplete="email" />
             <input className="lg__field lg__full" placeholder="Nomor telepon" value={f.telepon} onChange={ubah("telepon")} />
             <input type="password" className="lg__field" placeholder="Password (min. 8)" value={f.password} onChange={ubah("password")} autoComplete="new-password" />

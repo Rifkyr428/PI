@@ -225,7 +225,8 @@ export default function MahasiswaPesanan({ onBukaChat = undefined }) {
         .get("/get_pesanan.php", { params: { role: "mahasiswa" } })
         .then((r) => {
           const rows = Array.isArray(r.data) ? r.data : r.data?.data || [];
-          setDaftar((lama) => [...rows.map(petakan), ...lama.filter((x) => x.contoh)]);
+          // Contoh hanya tampil selama akun ini belum punya pesanan asli
+          setDaftar((lama) => (rows.length ? rows.map(petakan) : lama.filter((x) => x.contoh)));
           setGalat("");
         })
         .catch((e) => setGalat(pesanError(e, "Gagal memuat pesanan.")))

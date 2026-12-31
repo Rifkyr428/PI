@@ -194,4 +194,4 @@ a.ad-item:hover{background:rgba(255,255,255,.06);color:#c8d1e6}
 .bayar__aksi button{width:112px;height:34px;border:1px solid #ff8d28;border-radius:6px;background:#ff8d28;color:#fff;font:500 13px 'Poppins',sans-serif;cursor:pointer;transition:filter .15s,transform .15s}
 .bayar__aksi button:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .bayar__aksi .garis{background:#fff;color:#ff8d28}
-.bayar__aksi .penuh{width:100%}
+.bayar__aksi .penuh{width:100%}.psn-btn{white-space:nowrap}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Upload, X } from "lucide-react";
 import { asset } from "../../utils/asset.js";
+import { http, pesanError, urlFile } from "../../utils/api";
 import "./Portofolio.css";
 import "../../components/PesananModal.css"; // gaya pop-up yang sama dengan Pesanan
 
@@ -27,6 +28,7 @@ function ModalKarya({ onSimpan, onTutup }) {
   const [judul, setJudul] = useState("");
   const [deskripsi, setDeskripsi] = useState("");
   const [gambar, setGambar] = useState("");
+  const [berkas, setBerkas] = useState(null);
   const [seret, setSeret] = useState(false);
   const [galat, setGalat] = useState("");
 
@@ -40,6 +42,7 @@ function ModalKarya({ onSimpan, onTutup }) {
     if (!file) return;
     if (!file.type.startsWith("image/")) return setGalat("Pilih file gambar (JPG, PNG, WEBP).");
     if (file.size > 5 * 1024 * 1024) return setGalat("Ukuran gambar maksimal 5 MB.");
+    setBerkas(file);
     setGambar(URL.createObjectURL(file));
     setGalat("");
   };
@@ -48,7 +51,7 @@ function ModalKarya({ onSimpan, onTutup }) {
     e.preventDefault();
     if (!gambar) return setGalat("Pilih gambar karya terlebih dahulu.");
     if (!judul.trim()) return setGalat("Judul wajib diisi.");
-    onSimpan({ judul: judul.trim(), deskripsi: deskripsi.trim(), previewUrl: gambar });
+    onSimpan({ judul: judul.trim(), deskripsi: deskripsi.trim(), berkas });
   };
 
   return (
@@ -70,7 +73,7 @@ function ModalKarya({ onSimpan, onTutup }) {
         <label className="pm__label" htmlFor="pm-deskripsi">Deskripsi</label>
         <textarea id="pm-deskripsi" rows={2} value={deskripsi} onChange={(e) => setDeskripsi(e.target.value)} />
         {galat && <p className="pm__galat" role="alert">{galat}</p>}
-        <p className="pm__ket">Karya belum tersimpan ke server, jadi belum terlihat oleh UMKM.</p>
+        <p className="pm__ket">Judul dan gambar tersimpan di profil Anda dan terlihat oleh UMKM.</p>
         <div className="pm__aksi" style={{ gridTemplateColumns: "1fr 1fr" }}>
           <button type="button" className="pm__btn" onClick={onTutup}>Batal</button>
           <button type="submit" className="pm__btn pm__btn--garis">Simpan</button>
@@ -81,12 +84,37 @@ function ModalKarya({ onSimpan, onTutup }) {
 }
 
 export default function MahasiswaPortofolio() {
-  const [items, setItems] = useState(PORTOFOLIO_LIST);
+  const [items, setItems] = useState([]);
   const [bukaForm, setBukaForm] = useState(false);
 
-  const simpanKarya = (karya) => {
-    setItems((prev) => [...prev, { id: Date.now(), ...karya }]);
-    setBukaForm(false);
+  // Karya contoh hanya tampil selama akun ini belum punya karya di database
+  const muat = () => http.get("/get_portofolio.php")
+    .then((r) => setItems(r.data.length ? r.data : PORTOFOLIO_LIST.map((x) => ({ ...x, contoh: true }))))
+    .catch((e) => alert(pesanError(e)));
+  useEffect(() => { muat(); }, []);
+
+  const simpanKarya = async (karya) => {
+    const fd = new FormData();
+    fd.append("judul", karya.judul);
+    fd.append("gambar", karya.berkas);
+    try {
+      await http.post("/tambah_portofolio.php", fd);
+      setBukaForm(false);
+      muat();
+    } catch (e) {
+      alert(pesanError(e, "Karya gagal disimpan."));
+    }
+  };
+
+  const hapus = async (item) => {
+    if (item.contoh) return setItems((l) => l.filter((x) => x.id !== item.id));
+    if (!window.confirm(`Hapus karya "${item.judul}"?`)) return;
+    try {
+      await http.post("/hapus_portofolio.php", { id: item.id });
+      muat();
+    } catch (e) {
+      alert(pesanError(e));
+    }
   };
 
   return (
@@ -103,14 +131,14 @@ export default function MahasiswaPortofolio() {
       <div className="pf__grid">
         {items.map((item) => (
           <article className="pf__card" key={item.id}>
-            {item.previewUrl ? (
-              <img className="pf__gbr" src={item.previewUrl} alt={item.judul} />
+            {item.previewUrl || item.gambar ? (
+              <img className="pf__gbr" src={item.previewUrl || urlFile(item.gambar)} alt={item.judul} />
             ) : (
               <div className="pf__gbr pf__gbr--kosong">{item.kategori}</div>
             )}
             <div className="pf__kaki">
               <span>{item.judul}</span>
-              <button type="button" onClick={() => setItems((prev) => prev.filter((x) => x.id !== item.id))}>Hapus</button>
+              <button type="button" onClick={() => hapus(item)}>Hapus</button>
             </div>
           </article>
         ))}

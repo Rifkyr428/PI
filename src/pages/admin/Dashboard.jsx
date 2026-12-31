@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Briefcase, DollarSign, Search, ShoppingCart, Users } from "lucide-react";
+import useAdminData from "./useAdminData.js";
 import PembayaranModal from "./PembayaranModal.jsx";
 import {
   formatRupiah,
@@ -12,11 +13,6 @@ import {
   TARIF_MONETISASI,
 } from "../../utils/laporanAcuan.js";
 
-const PESANAN_ADMIN = [
-  { id: "ORD-001", klien: "Warung Seblak Nisa", jasa: "Desain Logo Untuk Brand Anda", mahasiswa: "Muhammad Rifky Ramadhan", status: "Sedang Dikerjakan", harga: 100000, layanan: 5000, metode: "QRIS", rekening: "183901005473535" },
-  { id: "ORD-002", klien: "Warnet Brando", jasa: "Desain Logo & Banner Promo", mahasiswa: "Anisa Dwi Safitri", status: "Selesai", harga: 100000, layanan: 5000, metode: "Transfer BRI" },
-  { id: "ORD-003", klien: "Kopi Senja Bandung", jasa: "Social Media Management", mahasiswa: "Raisa Putri", status: "Menunggu", harga: 200000, layanan: 5000, metode: "GoPay" },
-];
 
 const MAHASISWA_LIST = [
   { id: 1, nama: "Muhammad Rifky Ramadhan", nim: "183240016", prodi: "S1 Bisnis Digital", keahlian: "Web, UI/UX & Database", rating: 4.9, proyek: 18, terverifikasi: true },
@@ -36,6 +32,7 @@ const JASA_KREATIF_LIST = [
   { id: "JK-03", judul: "Sistem manajemen Stok", kategori: "Programming", penyedia: "Fasha", harga: 450000, prioritas: false, status: "Aktif" },
 ];
 
+const LABEL = { pending: "Belum Dibayar", waiting: "Menunggu", in_progress: "Sedang Dikerjakan", review: "Terkirim", revision: "Revisi", completed: "Selesai", cancelled: "Batal" };
 const PIL = { "Sedang Dikerjakan": "pill--prog", Selesai: "pill--done", Menunggu: "pill--pend" };
 
 function Grafik({ judul, data, label, langkah, kecil }) {
@@ -78,10 +75,17 @@ export default function AdminDashboard() {
 
   const [activeTab, setActiveTab] = useState(() => tentukanTabDariPath(location.pathname));
   const [bulanAktif, setBulanAktif] = useState("Nov");
-  const [pesanan, setPesanan] = useState(PESANAN_ADMIN);
+  const server = useAdminData();
+  const pesanan = server.pesanan.map((p) => ({
+    dbId: p.id, id: `ORD-${String(p.id).padStart(3, "0")}`, klien: p.klien, mahasiswa: p.mahasiswa, jasa: p.judul_jasa,
+    status: LABEL[p.status], kode: p.status, dana: p.dana, harga: Number(p.total) - Number(p.biaya_layanan), layanan: Number(p.biaya_layanan),
+    metode: p.metode_pembayaran || "-", rekening: p.metode_terima === "ewallet" ? p.no_ewallet : p.no_rekening,
+    dikonfirmasi: p.dana === "cair",
+  }));
   const [cari, setCari] = useState("");
   const [bayar, setBayar] = useState(null); // id pesanan yang dibuka di pop-up
-  const [mahasiswa, setMahasiswa] = useState(MAHASISWA_LIST);
+  const [, setMahasiswa] = useState(MAHASISWA_LIST);
+  const mahasiswa = server.mahasiswa.map((m) => ({ ...m, terverifikasi: m.status_verifikasi === "terverifikasi" }));
   const [users, setUsers] = useState(USER_UMKM_LIST);
   const [mitraList, setMitraList] = useState(IKLAN_SPONSOR_AWAL);
   const [filterMitra, setFilterMitra] = useState("Semua");
@@ -236,9 +240,17 @@ export default function AdminDashboard() {
                     <td><span className={`pill ${PIL[p.status] || "pill--rev"}`}>{p.status}</span></td>
                     <td>{formatRupiah(p.harga + p.layanan)}</td>
                     <td>
-                      <button type="button" className={`psn-btn ${p.dikonfirmasi ? "is-ok" : ""}`} onClick={() => setBayar(p.id)}>
-                        {p.dikonfirmasi ? "Dikonfirmasi" : "Konfirmasi"}
-                      </button>
+                      {p.kode === "pending" ? (
+                        <button type="button" className="psn-btn" onClick={async () => {
+                          if (!window.confirm(`Sudah menerima pembayaran ${p.id} sebesar ${formatRupiah(p.harga + p.layanan)}?`)) return;
+                          const pesan = await server.aksi("bayar", p.dbId);
+                          if (pesan) alert(pesan);
+                        }}>Konfirmasi Bayar</button>
+                      ) : p.dana ? (
+                        <button type="button" className={`psn-btn ${p.dikonfirmasi ? "is-ok" : ""}`} onClick={() => setBayar(p.id)}>
+                          {p.dikonfirmasi ? "Dikonfirmasi" : "Konfirmasi"}
+                        </button>
+                      ) : "-"}
                     </td>
                   </tr>
                 ))}
@@ -247,10 +259,11 @@ export default function AdminDashboard() {
             </table>
           </div>
 
+          {server.galat && <p role="alert">{server.galat}</p>}
           {bayar && (
             <PembayaranModal
               pesanan={pesanan.find((p) => p.id === bayar)}
-              onKonfirmasi={(id) => setPesanan((l) => l.map((x) => (x.id === id ? { ...x, dikonfirmasi: true } : x)))}
+              onKonfirmasi={() => server.aksi("cair", pesanan.find((p) => p.id === bayar).dbId)}
               onTutup={() => setBayar(null)}
             />
           )}
