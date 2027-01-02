@@ -1,26 +1,34 @@
+// Pendapatan mahasiswa: transaksi asli dari database (get_transaksi.php)
+import { useEffect, useState } from "react";
 import { Wallet, Clock, Percent, AlertCircle } from "lucide-react";
 import { Pill } from "../../components/ui.jsx";
-
-const RIWAYAT = [
-  ["01-06-2026", "ORD-001", "Desain Logo Seblak Nisa", "Cair"],
-  ["08-06-2026", "ORD-002", "Desain Logo Warnet Paket", "Cair"],
-  ["15-06-2026", "ORD-003", "Desain Logo Bakso Juara", "Cair"],
-  ["23-06-2026", "ORD-004", "Desain Logo Es Teller 88", "Cair"],
-  ["01-07-2026", "ORD-005", "Desain Logo Gejrek Aveka", "Cair"],
-  ["08-07-2026", "ORD-006", "Desain Logo Tahu Jeletot 14", "Menunggu"],
-  ["15-07-2026", "ORD-007", "Desain Logo Logic Caffe", "Menunggu"],
-];
+import { http, pesanError, rupiah } from "../../utils/api";
 
 function Pendapatan() {
+  const [data, setData] = useState({ ringkasan: {}, data: [] });
+  const [galat, setGalat] = useState("");
+
+  useEffect(() => {
+    const muat = () => http.get("/get_transaksi.php")
+      .then((r) => { setData(r.data); setGalat(""); })
+      .catch((e) => setGalat(pesanError(e, "Gagal memuat pendapatan.")));
+    muat();
+    const t = setInterval(muat, 30000);
+    return () => clearInterval(t);
+  }, []);
+
+  const r = data.ringkasan || {};
+  const menunggu = data.data.filter((x) => x.status === "menunggu").length;
   const stats = [
-    { ikon: Wallet, warna: "#26bd47", nilai: "Rp 450.000", label: "Pendapatan Bersih", cat: "Setelah Komisi 10%" },
-    { ikon: Clock, warna: "#ff8d28", nilai: "Rp 180.000", label: "Menunggu Cair", cat: "2 Pesanan Aktif" },
-    { ikon: Percent, warna: "#8a8a8a", nilai: "Rp 70.000", label: "Biaya Platform", cat: "Komisi (10%)" },
+    { ikon: Wallet, warna: "#26bd47", nilai: rupiah(r.pendapatan_bersih), label: "Pendapatan Bersih", cat: "Setelah Komisi 10%" },
+    { ikon: Clock, warna: "#ff8d28", nilai: rupiah(r.menunggu_cair), label: "Menunggu Cair", cat: `${menunggu} Pesanan` },
+    { ikon: Percent, warna: "#8a8a8a", nilai: rupiah(r.biaya_platform), label: "Biaya Platform", cat: "Komisi (10%)" },
   ];
 
   return (
     <>
       <h2 className="mh-h" style={{ fontSize: 16, marginBottom: 14 }}>Pendapatan</h2>
+      {galat && <p role="alert" style={{ fontSize: 12, color: "#c92a2a" }}>{galat}</p>}
 
       <div className="mh-stats" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))" }}>
         {stats.map((s) => {
@@ -49,15 +57,16 @@ function Pendapatan() {
               <tr><th>Tanggal</th><th>ID Pesanan</th><th>Deskripsi</th><th>Bruto</th><th>Komisi</th><th>Bersih</th><th>Status</th></tr>
             </thead>
             <tbody>
-              {RIWAYAT.map((r) => (
-                <tr key={r[1]}>
-                  <td>{r[0]}</td><td>{r[1]}</td><td>{r[2]}</td>
-                  <td>Rp 100.000</td>
-                  <td className="minus">-Rp 10.000</td>
-                  <td className="plus">Rp 90.000</td>
-                  <td><Pill tipe={r[3] === "Cair" ? "cair" : "wait"}>{r[3]}</Pill></td>
+              {data.data.map((x) => (
+                <tr key={x.id}>
+                  <td>{new Date(x.tanggal).toLocaleDateString("id-ID")}</td><td>{x.kode}</td><td>{x.judul_jasa}</td>
+                  <td>{rupiah(x.bruto)}</td>
+                  <td className="minus">-{rupiah(x.komisi)}</td>
+                  <td className="plus">{rupiah(x.bersih)}</td>
+                  <td><Pill tipe={x.status === "cair" ? "cair" : "wait"}>{x.status === "cair" ? "Cair" : "Menunggu"}</Pill></td>
                 </tr>
               ))}
+              {data.data.length === 0 && <tr><td colSpan={7}>Belum ada transaksi.</td></tr>}
             </tbody>
           </table>
         </div>

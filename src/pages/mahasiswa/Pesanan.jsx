@@ -2,84 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { http, pesanError, rupiah, urlFile } from "../../utils/api";
 import { formatRupiah, TARIF_MONETISASI } from "../../utils/laporanAcuan.js";
-import { asset } from "../../utils/asset.js";
 import { ModalDetail, ModalKirim, ModalStatus } from "../../components/PesananModal.jsx";
-
-// Pesanan contoh: selalu tampil di bawah pesanan asli, perubahannya hanya di layar
-const PESANAN_AWAL = [
-  {
-    id: "contoh-1",
-    contoh: true,
-    kode: "ORD-001",
-    klien: "Lutfi",
-    klienId: 11,
-    tanggalOrder: "08 Jul 2026",
-    fotoKlien: asset("ellipse-6.png"),
-    jasa: "Desain Logo",
-    brief: "Logo untuk brand Tahu Jeletot, warna merah & kuning",
-    harga: 100000,
-    jumlah: 1,
-    status: "in_progress",
-    deadline: "15 Jul 2026",
-    sisaHari: "7hari lagi",
-    fileHasil: "",
-    catatanHasil: "",
-  },
-  {
-    id: "contoh-2",
-    contoh: true,
-    kode: "ORD-002",
-    klien: "Reggie",
-    klienId: 12,
-    tanggalOrder: "15 Jul 2026",
-    fotoKlien: asset("ellipse-5.png"),
-    jasa: "Desain Logo",
-    brief: "Logo untuk brand Coffee, warna Coklat & Hijau",
-    harga: 100000,
-    jumlah: 1,
-    status: "waiting",
-    deadline: "23 Jul 2026",
-    sisaHari: "7hari lagi",
-    fileHasil: "",
-    catatanHasil: "",
-  },
-  {
-    id: "contoh-3",
-    contoh: true,
-    kode: "ORD-003",
-    klien: "Anisa Dwi Safitri",
-    klienId: 13,
-    tanggalOrder: "01 Jun 2026",
-    fotoKlien: asset("ellipse-4.png"),
-    jasa: "Desain Logo",
-    brief: "Logo untuk brand Seblak, warna oren & kuning",
-    harga: 100000,
-    jumlah: 1,
-    status: "completed",
-    deadline: "08 Jun 2026",
-    sisaHari: "7hari lagi",
-    fileHasil: "logo_seblak_final.zip",
-    catatanHasil: "File master dan aset siap pakai sudah dikirim.",
-  },
-  {
-    id: "contoh-4",
-    contoh: true,
-    kode: "ORD-004",
-    klien: "Windah Basudara",
-    klienId: 14,
-    tanggalOrder: "08 Jun 2026",
-    fotoKlien: asset("ellipse-8.png"),
-    jasa: "Desain Logo",
-    brief: "Logo untuk brand warnet, warna merah & hitam",
-    harga: 100000,
-    jumlah: 1,
-    status: "revision",
-    deadline: "15 Jun 2026",
-    sisaHari: "7hari lagi",
-    fileHasil: "",
-    catatanHasil: "",
-  },
-];
 
 const TAB_FILTER = [
   "Semua",
@@ -113,7 +36,7 @@ const petakan = (o) => ({
   kode: o.kode,
   klien: o.nama_umkm || o.nama_pemesan || o.nama_klien || "Klien UMKM",
   klienId: o.id_umkm || o.id_pemesan || null,
-  fotoKlien: urlFile(o.foto_umkm || o.foto_pemesan),
+  fotoKlien: o.foto_umkm || o.foto_pemesan ? urlFile(o.foto_umkm || o.foto_pemesan) : "",
   tanggalOrder: tanggal(o.tanggal_pesan),
   jasa: o.judul_jasa,
   brief: o.catatan || "",
@@ -212,7 +135,7 @@ function AvatarKlien({ nama, foto }) {
 
 export default function MahasiswaPesanan({ onBukaChat = undefined }) {
   const navigate = useNavigate();
-  const [daftar, setDaftar] = useState(PESANAN_AWAL);
+  const [daftar, setDaftar] = useState([]);
   const [memuat, setMemuat] = useState(true);
   const [galat, setGalat] = useState("");
   const [tabAktif, setTabAktif] = useState("Semua");
@@ -225,8 +148,7 @@ export default function MahasiswaPesanan({ onBukaChat = undefined }) {
         .get("/get_pesanan.php", { params: { role: "mahasiswa" } })
         .then((r) => {
           const rows = Array.isArray(r.data) ? r.data : r.data?.data || [];
-          // Contoh hanya tampil selama akun ini belum punya pesanan asli
-          setDaftar((lama) => (rows.length ? rows.map(petakan) : lama.filter((x) => x.contoh)));
+          setDaftar(rows.map(petakan));
           setGalat("");
         })
         .catch((e) => setGalat(pesanError(e, "Gagal memuat pesanan.")))
@@ -247,19 +169,15 @@ export default function MahasiswaPesanan({ onBukaChat = undefined }) {
   );
 
   const [detail, setDetail] = useState(null); // pesanan yang dibuka detailnya
-  const ubahContoh = (id, data) => setDaftar((l) => l.map((x) => (x.id === id ? { ...x, ...data } : x)));
 
   // Mengembalikan pesan error, atau "" jika berhasil
   const ubahStatus = async (status) => {
     if (status === "review") { setModalKirim(modalStatus); setModalStatus(null); return ""; } // "Send" butuh file
-    if (modalStatus.contoh) ubahContoh(modalStatus.id, { status });
-    else {
-      try {
-        await http.post("/update_status_pesanan.php", { id: modalStatus.id, status });
-        await muat();
-      } catch (err) {
-        return pesanError(err, "Status gagal diubah.");
-      }
+    try {
+      await http.post("/update_status_pesanan.php", { id: modalStatus.id, status });
+      await muat();
+    } catch (err) {
+      return pesanError(err, "Status gagal diubah.");
     }
     setModalStatus(null);
     return "";
@@ -268,7 +186,6 @@ export default function MahasiswaPesanan({ onBukaChat = undefined }) {
   // Terima atau tolak pesanan yang menunggu; hasilnya terlihat di akun UMKM
   const jawab = async (item, status) => {
     if (status === "cancelled" && !window.confirm(`Tolak pesanan ${item.kode} dari ${item.klien}?`)) return;
-    if (item.contoh) return ubahContoh(item.id, { status });
     try {
       await http.post("/update_status_pesanan.php", { id: item.id, status });
       await muat();
@@ -278,25 +195,22 @@ export default function MahasiswaPesanan({ onBukaChat = undefined }) {
   };
 
   const bukaChatKlien = (item) => {
-    const state = item.klienId && !item.contoh ? { kepada: item.klienId, nama: item.klien, jasa: item.jasa } : null;
+    const state = item.klienId ? { kepada: item.klienId, nama: item.klien, jasa: item.jasa } : null;
     if (typeof onBukaChat === "function") onBukaChat(state);
     navigate("/mahasiswa/chat", { state });
   };
 
   const kirimHasil = async (file, catatan) => {
-    if (modalKirim.contoh) ubahContoh(modalKirim.id, { status: "review", fileHasil: file.name, catatanHasil: catatan });
-    else {
-      try {
-        const formData = new FormData();
-        formData.append("id", modalKirim.id);
-        formData.append("status", "review");
-        formData.append("catatan", catatan);
-        formData.append("file_hasil[]", file);
-        await http.post("/update_status_pesanan.php", formData);
-        await muat();
-      } catch (err) {
-        return pesanError(err, "File gagal dikirim.");
-      }
+    try {
+      const formData = new FormData();
+      formData.append("id", modalKirim.id);
+      formData.append("status", "review");
+      formData.append("catatan", catatan);
+      formData.append("file_hasil[]", file);
+      await http.post("/update_status_pesanan.php", formData);
+      await muat();
+    } catch (err) {
+      return pesanError(err, "File gagal dikirim.");
     }
     setModalKirim(null);
     return "";
@@ -485,7 +399,7 @@ export default function MahasiswaPesanan({ onBukaChat = undefined }) {
                       <button
                         type="button"
                         onClick={() => {
-                          if (!item.contoh && item.status !== "in_progress" && item.status !== "revision")
+                          if (item.status !== "in_progress" && item.status !== "revision")
                             return alert("Hasil hanya bisa dikirim saat pesanan In Progress atau Revision.");
                           setModalKirim(item);
                         }}

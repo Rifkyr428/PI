@@ -1,71 +1,11 @@
 import { useEffect, useState } from "react";
 import { bacaSesi, logoutUser } from "../../utils/auth";
 import { Wallet, TrendingUp, Users, Briefcase } from "lucide-react";
-import { asset } from "../../utils/asset.js";
+import { STATUS_PESANAN, waktuRelatif } from "../../utils/api";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost/backend_pi";
 const rupiah = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
 const kartu = { background: "#fff", border: "1px solid #eceef2", borderRadius: 14, padding: 16 };
-
-// Data contoh: dipakai selama database belum punya datanya
-const CONTOH = {
-  nama_user: "Jefri",
-  ringkasan: {
-    pendapatan_bersih: 450000,
-    pesanan_aktif: 3,
-    pesanan_aktif_badge: "+2 Sedang Berjalan",
-    pesanan_selesai: 4,
-    rating_rata: 4.9,
-    jumlah_ulasan: 3,
-    jumlah_kategori: 8,
-  },
-  visibilitas: {
-    aktif: true,
-    harga_label: "Rp 35rb",
-    periode: "/bulan",
-    syarat_rating: "4.9",
-  },
-  pesanan_aktif: [
-    {
-      id: 1,
-      kode: "ORD-001",
-      klien: "Warung Seblak Nisa",
-      judul_jasa: "Desain Logo",
-      status: "In Progress",
-      sisa_hari: "7h Lagi",
-    },
-    {
-      id: 2,
-      kode: "ORD-002",
-      klien: "Warnet Brando",
-      judul_jasa: "Desain Logo",
-      status: "Completed",
-      sisa_hari: "0h Lagi",
-    },
-  ],
-  ulasan_terbaru: [
-    {
-      id: 1,
-      pemberi: "Anisa Dwi Safitri",
-      waktu: "3 hari yang lalu",
-      rating: 5,
-      komentar:
-        "Hasilnya sangat memuaskan! Rifky sangat profesional dan responsif. Logo yang dibuat sesuai dengan ekspektasi bahkan melebihi. Highly recommended!",
-      untuk: "Desain Logo",
-      foto: asset("ellipse-4.png"),
-    },
-    {
-      id: 2,
-      pemberi: "Windah Basudara",
-      waktu: "1 hari yang lalu",
-      rating: 5,
-      komentar:
-        "Sangat puas dengan hasilnya! Rifky bekerja secara profesional, komunikatif, dan cepat merespons. Desain logo yang dihasilkan sesuai dengan kebutuhan saya, bahkan melampaui ekspektasi. Sangat direkomendasikan!",
-      untuk: "Desain Logo",
-      foto: asset("ellipse-8.png"),
-    },
-  ],
-};
 
 function BintangOranye({ jumlah = 5 }) {
   const total = Math.max(0, Math.min(5, Number(jumlah || 5)));
@@ -145,26 +85,30 @@ export default function DashboardMahasiswa() {
           if (batal) return;
           setError("");
           const r = json.ringkasan || {};
-          const adaAsli = ["pendapatan_bersih", "pesanan_aktif", "pesanan_selesai", "jumlah_ulasan"].some((k) => Number(r[k]) > 0);
+          const sisa = (n) => (n === null || n === undefined ? "" : Number(n) < 0 ? "Lewat" : `${n}h Lagi`);
           setData({
-            nama_user: json.nama_user || sesi.user?.nama || CONTOH.nama_user,
-            ringkasan: adaAsli ? { pendapatan_bersih: 0, pesanan_aktif: 0, pesanan_selesai: 0, rating_rata: 0, jumlah_ulasan: 0, ...r } : CONTOH.ringkasan,
-            visibilitas: { ...CONTOH.visibilitas, ...(json.visibilitas || {}) },
-            pesanan_aktif: json.pesanan_aktif?.length ? json.pesanan_aktif : CONTOH.pesanan_aktif,
-            ulasan_terbaru: json.ulasan_terbaru?.length ? json.ulasan_terbaru : CONTOH.ulasan_terbaru,
+            nama_user: sesi.user?.nama || "",
+            ringkasan: {
+              ...r,
+              pesanan_aktif_badge: Number(r.sedang_berjalan) > 0 ? `${r.sedang_berjalan} Sedang Berjalan` : "",
+            },
+            visibilitas: { aktif: !!json.memenuhi_syarat_prioritas, harga_label: rupiah(json.harga_prioritas), periode: "/bulan" },
+            pesanan_aktif: (json.pesanan_aktif || []).map((p) => ({
+              ...p, klien: p.klien || "Klien UMKM", status: STATUS_PESANAN[p.status] || p.status, sisa_hari: sisa(p.sisa_hari),
+            })),
+            ulasan_terbaru: (json.ulasan_terbaru || []).map((u) => ({ ...u, waktu: waktuRelatif(u.created_at) })),
           });
         })
         .catch((err) => {
           if (batal) return;
           setError(err.message || "Gagal memuat dashboard");
-          setData((lama) => lama || { ...CONTOH, nama_user: sesi.user?.nama || CONTOH.nama_user });
         });
     muat();
     const t = setInterval(muat, 30000); // pesanan & ulasan baru dari UMKM ikut masuk
     return () => { batal = true; clearInterval(t); };
   }, []);
 
-  if (!data) return <p style={{ padding: 24 }}>Memuat ringkasan performa...</p>;
+  if (!data) return <p style={{ padding: 24 }}>{error || "Memuat ringkasan performa..."}</p>;
 
   const { nama_user, ringkasan: r, visibilitas: v, pesanan_aktif, ulasan_terbaru } = data;
 
@@ -186,7 +130,7 @@ export default function DashboardMahasiswa() {
 
   return (
     <div style={{ padding: "22px 20px 40px 34px", background: "#f8f9fb", minHeight: "100%", display: "grid", alignContent: "start", gap: 20 }}>
-      {error && <div style={{ fontSize: 12, color: "#9a3412" }}>Server belum bisa dihubungi, menampilkan data contoh.</div>}
+      {error && <div style={{ fontSize: 12, color: "#9a3412" }}>Data terbaru belum bisa dimuat dari server.</div>}
 
       {/* Sapaan Pengguna */}
       <div>
@@ -313,9 +257,6 @@ export default function DashboardMahasiswa() {
         <div style={{ ...kartu, display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 160 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div className="mh-stat__ico" style={{ background: "#ff8f28", marginBottom: 0 }}><Briefcase /></div>
-            <span style={{ fontSize: 11, fontWeight: 600, color: "#16a34a" }}>
-              {r.jumlah_kategori ? `${r.jumlah_kategori} kategori` : ""}
-            </span>
           </div>
           <div style={{ marginTop: 14 }}>
             <div style={{ fontSize: 18, fontWeight: 700, color: "#111827" }}>
@@ -394,7 +335,7 @@ export default function DashboardMahasiswa() {
                 alignItems: "flex-start",
               }}
             >
-              <AvatarPengulas nama={u.pemberi} foto={u.foto} />
+              <AvatarPengulas nama={u.pemberi} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
                   <div>

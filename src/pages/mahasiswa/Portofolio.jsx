@@ -1,27 +1,8 @@
 import { useEffect, useState } from "react";
 import { Upload, X } from "lucide-react";
-import { asset } from "../../utils/asset.js";
 import { http, pesanError, urlFile } from "../../utils/api";
 import "./Portofolio.css";
 import "../../components/PesananModal.css"; // gaya pop-up yang sama dengan Pesanan
-
-// Karya contoh (sesuai Figma)
-const PORTOFOLIO_LIST = [
-  {
-    id: 1,
-    judul: "Logo Warung Seblak Nisa",
-    kategori: "Desain Grafis",
-    deskripsi: "Identitas visual & kemasan pedas kekinian untuk UMKM kuliner lokal.",
-    previewUrl: asset("porto-seblak.png"),
-  },
-  {
-    id: 2,
-    judul: "Logo Warnet Brando",
-    kategori: "Desain Grafis",
-    deskripsi: "Logo utama & banner promosi pembukaan cabang Warnet Brando.",
-    previewUrl: asset("porto-brando.png"),
-  },
-];
 
 // Pop-up "Tambah Karya Baru" (mengikuti Figma)
 function ModalKarya({ onSimpan, onTutup }) {
@@ -87,9 +68,8 @@ export default function MahasiswaPortofolio() {
   const [items, setItems] = useState([]);
   const [bukaForm, setBukaForm] = useState(false);
 
-  // Karya contoh hanya tampil selama akun ini belum punya karya di database
   const muat = () => http.get("/get_portofolio.php")
-    .then((r) => setItems(r.data.length ? r.data : PORTOFOLIO_LIST.map((x) => ({ ...x, contoh: true }))))
+    .then((r) => setItems(r.data))
     .catch((e) => alert(pesanError(e)));
   useEffect(() => { muat(); }, []);
 
@@ -107,7 +87,6 @@ export default function MahasiswaPortofolio() {
   };
 
   const hapus = async (item) => {
-    if (item.contoh) return setItems((l) => l.filter((x) => x.id !== item.id));
     if (!window.confirm(`Hapus karya "${item.judul}"?`)) return;
     try {
       await http.post("/hapus_portofolio.php", { id: item.id });
@@ -128,13 +107,14 @@ export default function MahasiswaPortofolio() {
 
       {bukaForm && <ModalKarya onSimpan={simpanKarya} onTutup={() => setBukaForm(false)} />}
 
+      {items.length === 0 && <p style={{ fontSize: 13, color: "#6b7280" }}>Belum ada karya. Klik "+ Tambah Portofolio" untuk menambahkan.</p>}
       <div className="pf__grid">
         {items.map((item) => (
           <article className="pf__card" key={item.id}>
-            {item.previewUrl || item.gambar ? (
-              <img className="pf__gbr" src={item.previewUrl || urlFile(item.gambar)} alt={item.judul} />
+            {item.gambar ? (
+              <img className="pf__gbr" src={urlFile(item.gambar)} alt={item.judul} />
             ) : (
-              <div className="pf__gbr pf__gbr--kosong">{item.kategori}</div>
+              <div className="pf__gbr pf__gbr--kosong">Tanpa gambar</div>
             )}
             <div className="pf__kaki">
               <span>{item.judul}</span>

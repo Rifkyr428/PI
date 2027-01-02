@@ -8,131 +8,7 @@ import { ArrowLeft, MessageCircle, Paperclip, Send } from "lucide-react";
 import { Avatar } from "./ui.jsx";
 import { http, pesanError, urlFile, waktuRelatif } from "../utils/api";
 import { useUser } from "../utils/auth";
-import { asset } from "../utils/asset";
 import "./ChatBox.css";
-
-// Kontak & pesan contoh (hanya tampil di layar, tidak dikirim ke server). id negatif = contoh.
-const KONTAK_DEMO = [
-  {
-    id: -1,
-    contoh: true,
-    foto_contoh: asset("ellipse-6.png"),
-    id_lawan: 101,
-    nama_lawan: "Lutfi",
-    judul_jasa: "Tahu Jeletot",
-    online: true,
-    belum_dibaca: 1,
-    foto_lawan: "",
-    pesan_terakhir: "Oke kak ditunggu ya hasilnya 🙏",
-    waktu_terakhir: "09.37",
-  },
-  {
-    id: -2,
-    contoh: true,
-    foto_contoh: asset("ellipse-5.png"),
-    id_lawan: 102,
-    nama_lawan: "Reggie",
-    judul_jasa: "Logic Coffe",
-    online: true,
-    belum_dibaca: 0,
-    foto_lawan: "",
-    pesan_terakhir: "Halo kak, untuk logo Logic Coffe...",
-    waktu_terakhir: "10.10",
-  },
-  {
-    id: -3,
-    contoh: true,
-    foto_contoh: asset("ellipse-4.png"),
-    id_lawan: 103,
-    nama_lawan: "Anisa Dwi Safitri",
-    judul_jasa: "Seblak Nisa",
-    online: false,
-    belum_dibaca: 0,
-    foto_lawan: "",
-    pesan_terakhir: "Kak, desain logo Seblak Nisa sudah cocok!",
-    waktu_terakhir: "Kemarin",
-  },
-  {
-    id: -4,
-    contoh: true,
-    foto_contoh: asset("ellipse-8.png"),
-    id_lawan: 104,
-    nama_lawan: "Windah",
-    judul_jasa: "Warnet Brando",
-    online: false,
-    belum_dibaca: 0,
-    foto_lawan: "",
-    pesan_terakhir: "Halo kak, logo Warnet Brando sudah sesuai.",
-    waktu_terakhir: "Kemarin",
-  },
-];
-
-const PESAN_DEMO = {
-  [-1]: [
-    {
-      id: 1001,
-      dari: "lawan",
-      isi: "Halo kak! Saya sudah pesan desain logo ya 😊",
-      waktu: "09.30",
-      lampiran: "",
-    },
-    {
-      id: 1002,
-      dari: "saya",
-      isi: "Halo kak! Siap, terima kasih sudah memesan. Boleh saya tahu referensi logo yang disukai?",
-      waktu: "09.32",
-      lampiran: "",
-    },
-    {
-      id: 1003,
-      dari: "lawan",
-      isi: 'Saya suka yang simple dan elegan, warna merah & kuning, untuk brand Tahu Jeletot nama nya "Tahu Jeletot 14"',
-      waktu: "09.35",
-      lampiran: "",
-    },
-    {
-      id: 1004,
-      dari: "saya",
-      isi: "Siap kak! Merah & kuning cocok banget. Saya akan buat 3 konsep dulu ya, estimasi besok saya kirim draft pertama 🎨",
-      waktu: "09.36",
-      lampiran: "",
-    },
-    {
-      id: 1005,
-      dari: "lawan",
-      isi: "Oke kak ditunggu ya hasilnya 🙏",
-      waktu: "09.37",
-      lampiran: "",
-    },
-  ],
-  [-2]: [
-    {
-      id: 2001,
-      dari: "lawan",
-      isi: "Halo kak, untuk logo Logic Coffe apakah bisa sekalian mock up cup?",
-      waktu: "10.10",
-      lampiran: "",
-    },
-  ],
-  [-3]: [
-    {
-      id: 3001,
-      dari: "lawan",
-      isi: "Kak, desain logo Seblak Nisa sudah cocok banget, terima kasih ya!",
-      waktu: "Kemarin",
-      lampiran: "",
-    },
-  ],
-  [-4]: [
-    {
-      id: 4001,
-      dari: "lawan",
-      isi: "Halo kak, logo Warnet Brando sudah sesuai konsep merah hitamnya.",
-      waktu: "Kemarin",
-      lampiran: "",
-    },
-  ],
-};
 
 function formatJam(s) {
   if (!s) return "";
@@ -164,7 +40,7 @@ function ChatBox() {
   const [daftar, setDaftar] = useState([]);
   const [draft, setDraft] = useState(awal);
   const [aktif, setAktif] = useState(null);
-  const [pesanMap, setPesanMap] = useState(PESAN_DEMO);
+  const [pesanMap, setPesanMap] = useState({});
   const [teks, setTeks] = useState("");
   const [lampiran, setLampiran] = useState(null);
   const [galat, setGalat] = useState("");
@@ -187,8 +63,7 @@ function ChatBox() {
           judul_jasa: x.judul_jasa || x.brand || "Percakapan",
           belum_dibaca: Number(x.belum_dibaca || x.unread || 0),
         }));
-        // Kontak contoh hanya tampil selama akun ini belum punya percakapan
-        setDaftar(normal.length ? normal : KONTAK_DEMO);
+        setDaftar(normal);
         return normal;
       }
       return [];
@@ -210,7 +85,7 @@ function ChatBox() {
           setDraft(null);
         }
       } else {
-        setAktif(Number(d.length ? d[0].id : -1));
+        setAktif(d.length ? Number(d[0].id) : null);
       }
     });
     const t = setInterval(muatDaftar, 8000);
@@ -219,7 +94,7 @@ function ChatBox() {
   }, []);
 
   useEffect(() => {
-    if (!aktif || aktif < 0) return;
+    if (!aktif) return;
     let batal = false;
     const ambil = async () => {
       try {
@@ -280,18 +155,6 @@ function ChatBox() {
     setGalat("");
     const isiKirim = isi || `Mengirim lampiran: ${namaFile}`;
 
-    // Kontak contoh: pesan hanya ditambahkan di layar
-    if (aktif < 0) {
-      setPesanMap((prev) => ({
-        ...prev,
-        [aktif]: [...(prev[aktif] || []), { id: Date.now(), dari: "saya", isi: isiKirim, waktu: formatJam(new Date().toISOString()), lampiran: namaFile }],
-      }));
-      setTeks("");
-      setLampiran(null);
-      setMengirim(false);
-      return;
-    }
-
     try {
       const body = aktif
         ? { id_percakapan: aktif, isi: isiKirim, lampiran: namaFile }
@@ -325,7 +188,7 @@ function ChatBox() {
 
   const percakapan = daftar.find((x) => Number(x.id) === Number(aktif));
   const lawan = percakapan || draft;
-  const profilUrl = user?.role === "umkm" && lawan && !lawan.contoh ? `/penyedia/${lawan.id_lawan}` : null;
+  const profilUrl = user?.role === "umkm" && lawan ? `/penyedia/${lawan.id_lawan}` : null;
   const statusOnline = (x) => (x?.online === undefined ? "" : Number(x.online) ? "Online" : "Offline");
 
   return (
@@ -401,7 +264,7 @@ function ChatBox() {
                   padding: "12px 14px",
                 }}
               >
-                <Avatar src={x.foto_contoh || urlFile(x.foto_lawan)} nama={x.nama_lawan} size={38} />
+                <Avatar src={x.foto_lawan ? urlFile(x.foto_lawan) : ""} nama={x.nama_lawan} size={38} />
                 <div className="tx">
                   <b style={{ fontSize: 12.5, color: "#111827" }}>{x.nama_lawan}</b>
                   <span style={{ fontSize: 10.5, color: "#6b7280" }}>
@@ -471,7 +334,7 @@ function ChatBox() {
               >
                 <ArrowLeft size={20} />
               </button>
-              <Avatar src={lawan.foto_contoh || urlFile(lawan.foto_lawan)} nama={lawan.nama_lawan} size={36} />
+              <Avatar src={lawan.foto_lawan ? urlFile(lawan.foto_lawan) : ""} nama={lawan.nama_lawan} size={36} />
               <div className="tx">
                 {profilUrl ? (
                   <Link to={profilUrl}>

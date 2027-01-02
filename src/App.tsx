@@ -24,6 +24,7 @@ import UmkmNotifikasi from './pages/umkm/Notifikasi.jsx'
 import UmkmChat from './pages/umkm/Chat.jsx'
 import UmkmDetailPesanan from './pages/umkm/DetailPesanan.jsx'
 import ProfilPenyedia from './pages/ProfilPenyedia.jsx'
+import KontakDukungan from './pages/KontakDukungan.jsx'
 
 // ===== Halaman Mahasiswa (penyedia jasa) =====
 import MhDashboard from './pages/mahasiswa/Dashboard.jsx'
@@ -42,6 +43,7 @@ import AdminIklan from './pages/admin/IklanSponsor.jsx'
 import AdminKeuangan from './pages/admin/Keuangan.jsx'
 import AdminMahasiswa from './pages/admin/Mahasiswa.jsx'
 import AdminKategori from './pages/admin/Kategori.jsx'
+import AdminKeluhan from './pages/admin/Keluhan.jsx'
 
 function App() {
   return (
@@ -69,6 +71,7 @@ function App() {
           <Route path="pesanan/:id" element={<UmkmDetailPesanan />} />
           <Route path="notifikasi" element={<UmkmNotifikasi />} />
           <Route path="chat" element={<UmkmChat />} />
+          <Route path="kontak" element={<div className="um-wrap"><KontakDukungan /></div>} />
         </Route>
 
         {/* ---------- Mahasiswa ---------- */}
@@ -87,6 +90,7 @@ function App() {
           <Route path="chat" element={<MhChat />} />
           <Route path="ulasan" element={<MhUlasan />} />
           <Route path="portofolio" element={<MhPortofolio />} />
+          <Route path="kontak" element={<KontakDukungan />} />
         </Route>
 
         {/* ---------- Admin (terpisah) ---------- */}
@@ -108,6 +112,7 @@ function App() {
           <Route path="user" element={<AdminUser />} />
           <Route path="mahasiswa" element={<AdminMahasiswa />} />
           <Route path="kategori" element={<AdminKategori />} />
+          <Route path="keluhan" element={<AdminKeluhan />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -12,20 +12,12 @@ const KATEGORI = [
   ["Desain Grafis", Palette], ["Digital Marketing", Megaphone], ["Programming", Code],
   ["Fotografi & Videografi", Camera], ["Penulisan", FileText], ["Ilustrasi", Pen],
 ];
-const KEY = `mahakarya_profil_jasa_`;
 // Isian form → nama kolom di server
 const KOLOM = [["nama", "nama", "Nama"], ["universitas", "universitas", "Universitas"], ["jurusan", "jurusan_semester", "Jurusan"], ["wa", "whatsapp", "WhatsApp"], ["bio", "bio", "Bio"]];
 
-const awal = () => {
-  try { const s = JSON.parse(localStorage.getItem(KEY + getUser()?.id)); if (s) return s; } catch { /* abaikan */ }
-  return {
-    nama: "Muhammad Rifky Ramadhan", universitas: "Universitas Logistik dan Bisnis Internasional",
-    jurusan: "Bisnis Digital Semester 4", wa: "085710826393",
-    bio: "Halo! Saya seorang desainer logo dengan pengalaman 1 tahun dalam menciptakan identitas visual yang menarik dan profesional. Siap membantu mewujudkan logo yang unik, kreatif, dan sesuai dengan karakter brand Anda.",
-    judul: "Desain Logo Untuk Brand anda", kategori: "Desain Grafis",
-    deskripsi: "Saya akan membuat logo unik dan profesional sesuai dengan identitas brand Anda.",
-    harga: 100000, waktu: "7 Hari", revisi: "3x",
-  };
+const AWAL = {
+  nama: "", universitas: "", jurusan: "", wa: "", bio: "",
+  judul: "", kategori: "Desain Grafis", deskripsi: "", harga: "", waktu: "7 Hari", revisi: "3x",
 };
 
 const Field = ({ label, children }) => (
@@ -38,8 +30,9 @@ const input = { width: "100%", height: 28, border: "1px solid #ccc", borderRadiu
 
 function ProfilJasa() {
   const user = getUser();
-  const [f, setF] = useState(awal);
+  const [f, setF] = useState(AWAL);
   const [kartu, setKartu] = useState("");
+  const [fileKartu, setFileKartu] = useState(null);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const [server, setServer] = useState(null); // data akun yang sedang login
   const [menyimpan, setMenyimpan] = useState(false);
@@ -53,7 +46,7 @@ function ProfilJasa() {
         const j = b?.data?.jasa?.[0];
         setIdJasa(j?.id || null);
         setServer(u);
-        setF((l) => ({ ...l, ...isiDari(u), ...(j && { judul: j.nama_produk, kategori: j.nama_kategori, deskripsi: (j.deskripsi || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " "), harga: Number(j.harga) }) }));
+        setF((l) => ({ ...l, ...isiDari(u), ...(j && { judul: j.nama_produk, kategori: j.nama_kategori, deskripsi: (j.deskripsi || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " "), harga: Number(j.harga), waktu: `${j.waktu_pengerjaan || 7} Hari`, revisi: `${j.maks_revisi || 3}x` }) }));
       })
       .catch((e) => Swal.fire({ icon: "error", title: "Profil gagal dimuat", text: pesanError(e) }));
   }, []);
@@ -64,17 +57,24 @@ function ProfilJasa() {
   const simpan = async () => {
     if (!server) return;
     setMenyimpan(true);
-    localStorage.setItem(KEY + user?.id, JSON.stringify(f));
     try {
       const ubah = KOLOM.filter(([k, kol]) => (f[k] || "").trim() !== (server[kol] || ""));
       for (const [k, kol] of ubah) await http.post("/edit_profil.php", { [kol]: f[k].trim() }).catch(() => {});
-      // Jasa: simpan ke tabel produk supaya terlihat oleh UMKM
+      if (fileKartu) {
+        const fd = new FormData();
+        fd.append("foto_kartu", fileKartu);
+        await http.post("/edit_profil.php", fd);
+        setFileKartu(null);
+      }
+      // Jasa: simpan ke tabel produk supaya terlihat oleh UMKM (dilewati kalau belum diisi)
+      if (f.judul.trim() && Number(f.harga) > 0) {
       const kategori = (await http.get("/get_kategori.php")).data.find((k) => k.nama_kategori === f.kategori);
       if (!kategori) throw new Error(`Kategori "${f.kategori}" belum ada. Minta admin menambahkannya.`);
       const jasa = { nama_produk: f.judul.trim(), deskripsi: f.deskripsi.trim(), harga: Number(f.harga), id_kategori: kategori.id,
         waktu_pengerjaan: parseInt(f.waktu, 10) || 7, maks_revisi: parseInt(f.revisi, 10) || 3 };
       if (idJasa) await http.post("/edit_produk.php", { id: idJasa, ...jasa });
       else setIdJasa((await http.post("/tambah_produk.php", jasa)).data.id);
+      }
       const u = (await http.get("/get_profil.php")).data;
       const publik = (await http.get("/get_penyedia.php", { params: { id: user?.id } })).data.profil;
       const baru = { ...publik, ...u };
@@ -83,7 +83,9 @@ function ProfilJasa() {
       const gagal = ubah.filter(([k, kol]) => (baru[kol] || "") !== f[k].trim()).map((x) => x[2]);
       Swal.fire(gagal.length
         ? { icon: "warning", title: "Sebagian belum tersimpan", text: `Server belum menyimpan: ${gagal.join(", ")}.` }
-        : { icon: "success", title: "Profil & jasa tersimpan" });
+        : f.judul.trim() && Number(f.harga) > 0
+          ? { icon: "success", title: "Profil & jasa tersimpan" }
+          : { icon: "success", title: "Profil tersimpan", text: "Isi judul dan harga jasa agar tampil di beranda." });
     } catch (e) {
       Swal.fire({ icon: "error", title: "Gagal menyimpan", text: pesanError(e) });
     }
@@ -102,7 +104,7 @@ function ProfilJasa() {
             <div>
               <b style={{ fontSize: 11, fontWeight: 500 }}>{user?.nama}</b>
               <div style={{ fontSize: 8, color: "#999" }}>{f.jurusan} · {f.universitas}</div>
-              <div style={{ fontSize: 8, color: "#ff8d28", display: "flex", alignItems: "center", gap: 3 }}><BadgeCheck size={10} /> Mahasiswa Terverifikasi</div>
+              <div style={{ fontSize: 8, color: "#ff8d28", display: "flex", alignItems: "center", gap: 3 }}><BadgeCheck size={10} /> {server?.status_verifikasi === "terverifikasi" ? "Mahasiswa Terverifikasi" : "Menunggu verifikasi admin"}</div>
             </div>
           </div>
         </div>
@@ -121,7 +123,7 @@ function ProfilJasa() {
                 <div style={{ textAlign: "center", fontSize: 10, fontWeight: 600, color: "#666" }}><ImagePlus size={16} /><br />Upload Gambar</div>
               )}
               <input type="file" accept="image/*" style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer" }}
-                onChange={(e) => e.target.files[0] && setKartu(URL.createObjectURL(e.target.files[0]))} />
+                onChange={(e) => { const x = e.target.files[0]; if (x) { setFileKartu(x); setKartu(URL.createObjectURL(x)); } }} />
             </div>
           </Field>
           <Field label="Bio Singkat">
@@ -133,7 +135,7 @@ function ProfilJasa() {
       <div className="mh-card">
         <div className="mh-card__body">
           <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 12 }}>Pengaturan Jasa</div>
-          <Field label="Judul Jasa"><input style={input} value={f.judul} onChange={set("judul")} /></Field>
+          <Field label="Judul Jasa"><input style={input} value={f.judul} onChange={set("judul")} placeholder="Contoh: Desain Logo untuk Brand Anda" /></Field>
 
           <div style={{ fontSize: 10, marginBottom: 6 }}>Kategori Jasa</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 10, marginBottom: 14 }}>

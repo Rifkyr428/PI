@@ -1,12 +1,12 @@
 // Layout MAHASISWA (penyedia jasa) — sidebar navy sesuai Figma "Dashboard Mahasiswa"
 import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  LayoutDashboard, UserRound, Wallet, Package, MessageCircle, Star, Image as ImageIcon, LogOut, BadgeCheck,
+  LayoutDashboard, UserRound, Wallet, Package, MessageCircle, Star, Image as ImageIcon, LogOut, BadgeCheck, LifeBuoy,
 } from "lucide-react";
 import { asset } from "../utils/asset";
-import { useUser, logoutUser } from "../utils/auth";
-import { urlFile } from "../utils/api";
+import { useUser, logoutUser, perbaruiUser } from "../utils/auth";
+import { http, urlFile } from "../utils/api";
 import { Avatar } from "../components/ui.jsx";
 import "./Mahasiswa.css";
 
@@ -18,6 +18,7 @@ const MENU = [
   { to: "/mahasiswa/chat", label: "Chat", title: "Chat", icon: MessageCircle },
   { to: "/mahasiswa/ulasan", label: "Ulasan & Rating", title: "Ulasan & rating", icon: Star },
   { to: "/mahasiswa/portofolio", label: "Portofolio", title: "Portofolio", icon: ImageIcon },
+  { to: "/mahasiswa/kontak", label: "Kontak & Dukungan", title: "Kontak & Dukungan", icon: LifeBuoy },
 ];
 
 function MahasiswaLayout() {
@@ -25,6 +26,11 @@ function MahasiswaLayout() {
   const { pathname } = useLocation();
   const user = useUser(); // ikut berubah saat foto/profil diperbarui
   const [showSidebar, setShowSidebar] = useState(false);
+
+  // Ambil profil terbaru, supaya status verifikasi dari admin langsung terlihat
+  useEffect(() => {
+    http.get("/get_profil.php").then((r) => perbaruiUser(r.data)).catch(() => {});
+  }, [pathname]);
 
   const aktif = MENU.find((m) => m.to === pathname) || MENU[0];
 
@@ -45,10 +51,10 @@ function MahasiswaLayout() {
         </div>
 
         <div className="mh-user">
-          <Avatar src={urlFile(user?.foto) || asset("ellipse-9.png")} nama={user?.nama || "?"} size={32} />
+          <Avatar src={user?.foto ? urlFile(user.foto) : ""} nama={user?.nama || "?"} size={32} />
           <div>
             <b>{user?.nama}</b>
-            <small><BadgeCheck size={11} /> Terverifikasi</small>
+            <small><BadgeCheck size={11} /> {user?.status_verifikasi === "terverifikasi" ? "Terverifikasi" : "Menunggu verifikasi"}</small>
           </div>
         </div>
 

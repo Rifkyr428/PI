@@ -1,4 +1,4 @@
-// Profil penyedia jasa untuk UMKM (Figma "Profil Jefri"). Data database diutamakan; yang kosong diisi contoh.
+// Profil penyedia jasa untuk UMKM (Figma "Profil Jefri"). Seluruh isi dari database.
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
@@ -9,7 +9,6 @@ import { Avatar, Stars } from "../components/ui.jsx";
 import { http, pesanError, rupiah, urlFile } from "../utils/api";
 import { bolehMemesan } from "../utils/pesan";
 import { asset } from "../utils/asset";
-import { cariContoh, KARTU_LISA } from "../utils/profilcontoh.js";
 import "./ProfilFigma.css";
 
 const bersih = (h) => (h || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
@@ -31,36 +30,28 @@ function ProfilPenyedia() {
 
   useEffect(() => {
     setD(null); setGalat(""); setTab("jasa"); window.scrollTo(0, 0);
-    if (id === KARTU_LISA.id) {
-      setD({ profil: { id, nama: "Lisa" }, statistik: {}, keahlian: [], jasa: [KARTU_LISA], portofolio: [], ulasan: [] });
-      return;
-    }
     http.get("/get_penyedia.php", { params: { id } })
       .then((r) => setD(r.data))
       .catch((e) => setGalat(pesanError(e, "Profil tidak dapat dimuat.")));
   }, [id]);
 
-  const asli = id !== KARTU_LISA.id;
-  const belumBisa = () => Swal.fire({ icon: "info", title: "Profil contoh", text: "Mahasiswa contoh belum bisa dipesan atau diajak chat.", confirmButtonColor: "#ff8d28" });
   const pesan = async (j) => {
-    if (!asli) return belumBisa();
     if (await bolehMemesan(navigate, `/penyedia/${id}`)) setPilih(j);
   };
   const chat = async () => {
-    if (!asli) return belumBisa();
     if (await bolehMemesan(navigate, `/penyedia/${id}`, "chat dengan mahasiswa")) navigate("/umkm/chat", { state: { kepada: d.profil.id, nama: d.profil.nama } });
   };
 
-  const c = d && cariContoh(d.profil.nama);
   const p = d?.profil || {};
   const s = d?.statistik || {};
-  const jumlah = Number(s.ulasan) || c?.jumlah || 0;
-  const rating = Number(s.rating) > 0 ? s.rating : c?.rating || "-";
-  const keahlian = c?.keahlian || d?.keahlian || [];
-  const telepon = p.whatsapp || p.telepon || c?.telepon;
-  const email = p.email || c?.email;
-  const porto = d?.portofolio.length ? d.portofolio : c?.portofolio || [];
-  const ulasan = d?.ulasan.length ? d.ulasan : c?.ulasan || [];
+  const jumlah = Number(s.ulasan) || 0;
+  const rating = Number(s.rating) > 0 ? s.rating : "-";
+  const keahlian = d?.keahlian || [];
+  const telepon = p.whatsapp;
+  const email = p.email_publik;
+  const porto = d?.portofolio || [];
+  const ulasan = d?.ulasan || [];
+  const foto = p.foto ? urlFile(p.foto) : "";
 
   return (
     <div className="pf2">
@@ -73,17 +64,17 @@ function ProfilPenyedia() {
         {d && (
           <>
             <section className="pf2__kartu pf2__atas">
-              <div className="pf2__foto"><Avatar src={p.foto ? urlFile(p.foto) : c?.wajah} nama={p.nama} size={110} /></div>
+              <div className="pf2__foto"><Avatar src={foto} nama={p.nama} size={110} /></div>
               <div className="pf2__info">
                 <h1>{p.nama} {p.status_verifikasi === "terverifikasi" && <BadgeCheck size={18} aria-label="Terverifikasi" />}</h1>
-                <p className="pf2__jasa">{d.jasa[0]?.nama_produk || c?.jasa}</p>
-                <p className="pf2__redup"><GraduationCap size={14} /> {[p.jurusan_semester, p.universitas || c?.kampus].filter(Boolean).join(" • ")}</p>
-                <p className="pf2__bio">{p.bio || c?.bio || "Mahasiswa ini belum menulis bio."}</p>
+                <p className="pf2__jasa">{d.jasa[0]?.nama_produk}</p>
+                <p className="pf2__redup"><GraduationCap size={14} /> {[p.jurusan_semester, p.universitas].filter(Boolean).join(" • ")}</p>
+                <p className="pf2__bio">{p.bio || "Mahasiswa ini belum menulis bio."}</p>
                 <div className="pf2__stat">
                   <p><Star size={16} /><b>{rating}</b><span>{jumlah} Ulasan</span></p>
-                  <p><Briefcase size={16} /><b>{Number(s.pesanan_selesai) || c?.jumlah || 0}</b><span>Pesanan</span></p>
-                  <p><Clock size={16} /><b>2 Jam</b><span>Respons</span></p>
-                  <p><Trophy size={16} /><b>Top Seller</b><span>Sejak {c?.sejak || new Date(String(p.created_at || Date.now()).replace(" ", "T")).getFullYear()}</span></p>
+                  <p><Briefcase size={16} /><b>{Number(s.pesanan_selesai) || 0}</b><span>Pesanan</span></p>
+                  <p><Clock size={16} /><b>{d.jasa.length}</b><span>Jasa aktif</span></p>
+                  <p><Trophy size={16} /><b>{new Date(String(p.created_at || Date.now()).replace(" ", "T")).getFullYear()}</b><span>Bergabung</span></p>
                 </div>
                 <h2>Keahlian</h2>
                 <div className="pf2__chip">{keahlian.map((k) => <span key={k}>{k}</span>)}</div>
@@ -92,7 +83,6 @@ function ProfilPenyedia() {
                   {telepon && <a href={`https://wa.me/${telepon.replace(/\D/g, "").replace(/^0/, "62")}`} target="_blank" rel="noreferrer"><Phone size={15} /> {telepon}</a>}
                   <button type="button" onClick={chat}><MessageCircle size={14} /> Chat</button>
                 </div>
-                {c && <small className="pf2__redup">Sebagian isi profil ini data contoh.</small>}
               </div>
             </section>
 
@@ -108,7 +98,7 @@ function ProfilPenyedia() {
                     <article className="pf2__item" key={j.id}>
                       <div className="pf2__cover"><Gambar file={j.foto || j.foto_portofolio} bawaan={sampul(j.nama_kategori)} /></div>
                       <div className="pf2__isi">
-                        <div className="pf2__penjual"><Avatar src={p.foto ? urlFile(p.foto) : c?.wajah} nama={p.nama} size={44} /><div><b>{p.nama}</b><small>{p.universitas || c?.kampus}</small></div></div>
+                        <div className="pf2__penjual"><Avatar src={foto} nama={p.nama} size={44} /><div><b>{p.nama}</b><small>{p.universitas}</small></div></div>
                         <h3>{j.nama_produk}</h3>
                         <p>{bersih(j.deskripsi)}</p>
                         <div className="pf2__bawah"><span><small>Mulai dari</small><b>{rupiah(j.harga)}</b></span><button type="button" onClick={() => pesan(j)}>Pesan</button></div>
@@ -121,7 +111,7 @@ function ProfilPenyedia() {
               {tab === "porto" && (
                 <div className="pf2__grid pf2__grid--porto">
                   {porto.map((x) => (
-                    <figure key={x.id}>{String(x.id).startsWith("c") ? <img src={x.gambar} alt="" /> : <Gambar file={x.gambar} bawaan={sampul(d.jasa[0]?.nama_kategori)} />}<figcaption>{x.judul}</figcaption></figure>
+                    <figure key={x.id}><Gambar file={x.gambar} bawaan={sampul(d.jasa[0]?.nama_kategori)} /><figcaption>{x.judul}</figcaption></figure>
                   ))}
                   {porto.length === 0 && <p className="pf2__redup">Belum ada portofolio.</p>}
                 </div>
@@ -130,7 +120,7 @@ function ProfilPenyedia() {
                 <div>
                   {ulasan.map((u, i) => (
                     <div className="pf2__ulasan" key={i}>
-                      <header><Avatar src={urlFile(u.foto_pemberi)} nama={u.pemberi} size={40} /><div><b>{u.pemberi}</b><small>{u.waktu || new Date(String(u.created_at).replace(" ", "T")).toLocaleDateString("id-ID")}</small></div><Stars n={Number(u.rating)} size={15} /></header>
+                      <header><Avatar src={u.foto_pemberi ? urlFile(u.foto_pemberi) : ""} nama={u.pemberi} size={40} /><div><b>{u.pemberi}</b><small>{new Date(String(u.created_at).replace(" ", "T")).toLocaleDateString("id-ID")}</small></div><Stars n={Number(u.rating)} size={15} /></header>
                       <p>{u.komentar}</p><em>Untuk: {u.untuk}</em>
                     </div>
                   ))}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { Bell, MessageCircle, Package, UserRound } from "lucide-react";
+import { Bell, LifeBuoy, MessageCircle, Package, UserRound } from "lucide-react";
 import Header from "../components/Header.jsx";
 import SyaratModal from "../components/SyaratModal.jsx";
 import { Avatar } from "../components/ui.jsx";
@@ -14,6 +14,7 @@ const MENU = [
   { to: "/umkm/pesanan", label: "Pesanan Saya", icon: Package },
   { to: "/umkm/notifikasi", label: "Notifikasi", icon: Bell },
   { to: "/umkm/chat", label: "Chat", icon: MessageCircle },
+  { to: "/umkm/kontak", label: "Kontak & Dukungan", icon: LifeBuoy },
 ];
 
 export default function UmkmLayout() {
@@ -48,7 +49,7 @@ export default function UmkmLayout() {
       <div className="um">
         <aside className="um-side">
           <div className="um-user">
-            <Avatar src={urlFile(user?.foto)} nama={user?.nama || "?"} size={32} />
+            <Avatar src={user?.foto ? urlFile(user.foto) : ""} nama={user?.nama || "?"} size={32} />
             <b>{user?.nama}</b>
           </div>
           <nav>
