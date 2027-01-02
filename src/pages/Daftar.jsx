@@ -8,6 +8,7 @@ import "./Login.css";
 function Daftar() {
   const navigate = useNavigate();
   const [f, setF] = useState({ nama: "", nama_umkm: "", email: "", telepon: "", password: "", konfirmasi_password: "" });
+  const [toko, setToko] = useState(null); // foto toko (opsional)
   const [galat, setGalat] = useState("");
   const [memproses, setMemproses] = useState(false);
   const ubah = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -19,6 +20,7 @@ function Daftar() {
     if (!/^\+?[0-9\s-]{9,20}$/.test(f.telepon.trim())) return "Nomor telepon tidak valid (9–20 digit).";
     if (f.password.length < 8) return "Password minimal 8 karakter.";
     if (f.password !== f.konfirmasi_password) return "Konfirmasi password tidak cocok.";
+    if (toko && toko.size > 5 * 1024 * 1024) return "Ukuran foto toko maksimal 5 MB.";
     return "";
   };
 
@@ -30,7 +32,10 @@ function Daftar() {
 
     setMemproses(true);
     try {
-      await http.post("/register_umkm.php", f);
+      const fd = new FormData();
+      Object.entries(f).forEach(([k, v]) => fd.append(k, v));
+      if (toko) fd.append("foto_toko", toko);
+      await http.post("/register_umkm.php", fd);
       await Swal.fire({ icon: "success", title: "Berhasil!", text: "Akun UMKM berhasil dibuat. Silakan login.", confirmButtonColor: "#f9a824" });
       navigate("/");
     } catch (err) {
@@ -54,6 +59,10 @@ function Daftar() {
             <input className="lg__field lg__full" placeholder="Nomor telepon" value={f.telepon} onChange={ubah("telepon")} />
             <input type="password" className="lg__field" placeholder="Password (min. 8)" value={f.password} onChange={ubah("password")} autoComplete="new-password" />
             <input type="password" className="lg__field" placeholder="Konfirmasi password" value={f.konfirmasi_password} onChange={ubah("konfirmasi_password")} autoComplete="new-password" />
+            <label className="lg__file lg__full">
+              <span>Foto toko (opsional, jpg / png / webp, maks. 5 MB)</span>
+              <input type="file" accept=".jpg,.jpeg,.png,.webp" onChange={(e) => setToko(e.target.files[0] || null)} />
+            </label>
           </div>
 
           {galat && <div className="lg__err" role="alert" style={{ margin: "4px 0 8px" }}>{galat}</div>}
