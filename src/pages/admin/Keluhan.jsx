@@ -22,7 +22,7 @@ function Kartu({ k, onSimpan }) {
   return (
     <article className="kd-kartu kd-item">
       <header>
-        <div><b>{k.subjek}</b><small>{k.nama} ({PERAN[k.role]}) · {k.email}</small><small>{k.kategori} · {waktu(k.created_at)}</small></div>
+        <div><b>{k.subjek}</b><small>{k.nama_pengirim || k.nama} ({PERAN[k.role]}) · {k.email_kontak || k.email}</small><small>Akun: {k.nama} · {k.email}</small><small>{k.kategori} · {waktu(k.created_at)}</small></div>
         <span className={`kd-status kd-status--${k.status}`}>{LABEL[k.status]}</span>
       </header>
       <p>{k.pesan}</p>
