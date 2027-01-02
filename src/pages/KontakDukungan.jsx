@@ -5,7 +5,7 @@ import { http, pesanError } from "../utils/api";
 import { getUser } from "../utils/auth";
 import "./KontakDukungan.css";
 
-const KATEGORI = ["Pembeli", "Penjual", "Lainnya"];
+
 const LABEL = { baru: "Menunggu", diproses: "Diproses", selesai: "Selesai" };
 const EMAIL_CS = "Mahakaryaku@gmail.com";
 const FAQ = [
@@ -15,10 +15,10 @@ const FAQ = [
   ["Kapan dana mahasiswa dicairkan?", "Dalam 2 hari kerja setelah pesanan dinyatakan selesai."],
   ["Mengapa akun mahasiswa belum terverifikasi?", "Admin perlu memeriksa data pendaftaran dan kartu mahasiswa terlebih dahulu."],
 ];
-// Nama, email, dan kategori diisi dari akun yang login; tetap bisa diubah
+// Nama dan email diisi dari akun; server mewajibkan kategori, jadi selalu dikirim "Lainnya"
 const isianAwal = () => {
   const u = getUser();
-  return { kategori: u?.role === "mahasiswa" ? "Penjual" : "Pembeli", nama: u?.nama || "", email: u?.email || "", subjek: "", pesan: "" };
+  return { kategori: "Lainnya", nama: u?.nama || "", email: u?.email || "", subjek: "", pesan: "" };
 };
 const waktu = (s) => new Date(String(s).replace(" ", "T")).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
 
@@ -69,12 +69,6 @@ export default function KontakDukungan() {
       <div className="kd-dua">
         <form className="kd-kartu kd-form" onSubmit={kirim} noValidate>
           <h2>Kirim Pesan</h2>
-          <div className="kd-pilihan" role="radiogroup" aria-label="Kategori Pesan">
-            <span>Kategori Pesan</span>
-            {KATEGORI.map((k) => (
-              <label key={k}><input type="radio" name="kategori" value={k} checked={f.kategori === k} onChange={ubah("kategori")} />{k}</label>
-            ))}
-          </div>
           <div className="kd-baris">
             <label>Nama Lengkap<input value={f.nama} onChange={ubah("nama")} maxLength={100} placeholder="Masukkan nama" autoComplete="name" /></label>
             <label>Email<input type="email" value={f.email} onChange={ubah("email")} maxLength={150} placeholder="Alamat email Anda" autoComplete="email" /></label>
@@ -112,7 +106,7 @@ export default function KontakDukungan() {
       {daftar.map((k) => (
         <article className="kd-kartu kd-item" key={k.id}>
           <header>
-            <div><b>{k.subjek}</b><small>{k.kategori} · {waktu(k.created_at)}</small></div>
+            <div><b>{k.subjek}</b><small>{waktu(k.created_at)}</small></div>
             <span className={`kd-status kd-status--${k.status}`}>{LABEL[k.status]}</span>
           </header>
           <p>{k.pesan}</p>

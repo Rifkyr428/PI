@@ -4,7 +4,7 @@ import { asset } from "../utils/asset";
 // Footer: semua tautan berfungsi.
 // - Kategori   → memfilter jasa di halaman utama
 // - Tentang    → bagian "Tentang Mahakarya"
-// - Kontak     → buka email / WhatsApp
+// - Kontak     → buka email
 // - Sosial media → ganti URL di bawah dengan akun resmi Mahakarya
 const INSTAGRAM_URL = "https://www.instagram.com/";
 const TIKTOK_URL = "https://www.tiktok.com/";
@@ -51,7 +51,6 @@ function Footer({ kategori, onBukaSyarat, onPilihKategori }) {
           <div>
             <h4>Hubungi Kami</h4>
             <a href="mailto:Mahakaryaku@gmail.com">Email: Mahakaryaku@gmail.com</a>
-            <a href="https://wa.me/628889999222" target="_blank" rel="noreferrer">WhatsApp: +62-888-9999-2222</a>
           </div>
         </div>
 

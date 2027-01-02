@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
-import { ImagePlus, Save, BadgeCheck, Palette, Megaphone, Code, Camera, FileText, Pen } from "lucide-react";
+import { ImagePlus, Save, BadgeCheck, Palette, Megaphone, Code, FileText, Pen } from "lucide-react";
 import { getUser, perbaruiUser } from "../../utils/auth";
 import { Avatar } from "../../components/ui.jsx";
 import { asset } from "../../utils/asset";
@@ -10,7 +10,7 @@ import MetodeTerimaCard from "../../components/MetodeTerimaCard.jsx";
 
 const KATEGORI = [
   ["Desain Grafis", Palette], ["Digital Marketing", Megaphone], ["Programming", Code],
-  ["Fotografi & Videografi", Camera], ["Penulisan", FileText], ["Ilustrasi", Pen],
+  ["Penulisan", FileText], ["Ilustrasi", Pen],
 ];
 // Isian form → nama kolom di server
 const KOLOM = [["nama", "nama", "Nama"], ["universitas", "universitas", "Universitas"], ["jurusan", "jurusan_semester", "Jurusan"], ["wa", "whatsapp", "WhatsApp"], ["bio", "bio", "Bio"]];
